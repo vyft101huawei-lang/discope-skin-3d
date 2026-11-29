@@ -1,0 +1,8 @@
+# сборки и временные файлы
+dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+tools/check/shots/
+tools/model/out/

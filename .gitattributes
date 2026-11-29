@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpeg binary
+*.jpg binary
+*.bin binary
+*.zip binary
+skin/js/lib3d.js -diff linguist-vendored
+skin/js/model.js -diff linguist-generated
+skin/js/model-tex.js -diff linguist-generated

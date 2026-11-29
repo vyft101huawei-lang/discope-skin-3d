@@ -1,0 +1,155 @@
+/* DiScope 3D · glass.css — оформление «Полночь»: тёмная сцена со свечением, жидкое стекло, бирюзовый свет.
+   Раскладка, размеры карточек, плиток и вкладок заданы в base.css (как в 1.72) — здесь только цвет, стекло, шрифт и живая машина. */
+@font-face{font-family:U3;src:url(../fonts/U.woff2) format('woff2');font-weight:200 900}
+:root,body.light{
+  color-scheme:dark;
+  --bg:#04060f;--p:rgba(255,255,255,.06);--p2:rgba(255,255,255,.085);--p3:rgba(255,255,255,.14);
+  --ln:rgba(255,255,255,.13);--ln2:rgba(255,255,255,.26);
+  --fg:#eef5ff;--mu:rgba(220,232,255,.74);--mu2:rgba(206,220,246,.62);
+  --ac:#6ff5d8;--acd:rgba(111,245,216,.15);--acg:rgba(111,245,216,.16);--onac:#02241f;
+  --wm:#ffbe78;--wmd:rgba(255,170,90,.17);
+  --cl:#8fceff;--cld:rgba(110,190,255,.17);
+  --bad:#ff9a9a;--badd:rgba(255,96,96,.17);
+  --ok:#9dfc8b;--okd:rgba(120,255,140,.13);
+  --shade:rgba(2,4,12,.62);
+  --r:18px;--r2:24px;
+  --font:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;--head:U3,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sum:rgba(111,245,216,.1);--sumln:rgba(111,245,216,.34);--summu:rgba(226,240,255,.8);
+  --solid:#0b1120;
+  --gf:linear-gradient(150deg,rgba(255,255,255,.115),rgba(255,255,255,.03) 55%,rgba(255,255,255,.075));
+  --gs:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -9px 16px -11px rgba(140,255,230,.2),0 14px 30px -16px rgba(0,0,0,.85);
+  --gt:rgba(255,255,255,.065);
+  --gs2:inset 0 1px 0 rgba(255,255,255,.2),inset 0 13px 16px -15px rgba(255,255,255,.3),inset 0 -10px 15px -13px rgba(140,255,230,.2),0 8px 18px -12px rgba(0,0,0,.8);
+  --lit:#86f7df;--lit-ink:#02241f;--lit-s:0 0 20px rgba(80,240,205,.42),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7);
+}
+html,body{background:var(--bg)}
+body{-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(62% 34% at -8% 46%,rgba(15,214,180,.3),transparent 72%),radial-gradient(74% 40% at 108% 10%,rgba(98,64,255,.44),transparent 72%),radial-gradient(72% 36% at 104% 102%,rgba(20,102,255,.34),transparent 72%),var(--bg)}
+input,textarea{-webkit-user-select:text;user-select:text}
+#app{position:relative;z-index:1;background:none}
+
+/* ---------- шапка */
+.logo{border-radius:50%;background:var(--gt);border:1px solid var(--ln2);box-shadow:var(--gs2),0 0 18px -6px var(--ac);color:var(--ok)}
+.brand .name{font-family:var(--head);font-weight:600;letter-spacing:0}
+.brand .net{color:var(--mu)}
+
+/* ---------- стекло: карточки, плитки, кнопки */
+.card,.t,.sbx,.sl,.fc,.jday,.chart,.tset,.act,.btn,.seg button,.cseg button,.pills button,.mnav button,.dayroutes button,.chip,.auto-power,.extra-structure,.equipment-node,.aroma-grid>div,.rng input,.inp,.lvl button,.stp button,.layout-tools button,.nav-edit-row button{
+  background:var(--gt);border-color:var(--ln);box-shadow:var(--gs2)}
+.card{background:var(--gf);box-shadow:var(--gs);border-color:rgba(255,255,255,.17)}
+.card .card,.card .t:not(.on),.card .act,.sheet .act,.sheet .t:not(.on){background:rgba(255,255,255,.06)}
+.card h3,.sheet h3,.sub-h,.lab,.seat-h,.dayh,.jsep.date,.mnav b{font-family:var(--head);font-weight:600;letter-spacing:.01em}
+.sec{color:var(--mu2);letter-spacing:.09em}
+.energy b,.jg b,.jr-c strong,.stp b{font-family:var(--head);font-weight:600}
+.bar{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bar i{background:linear-gradient(90deg,#27c9ab,#6ff5d8,#d6fff6);background-size:200% 100%;box-shadow:0 0 12px rgba(111,245,216,.55)}
+.offline{background:var(--badd);box-shadow:var(--gs2)}
+
+.t.on{background:rgba(111,245,216,.16);border-color:rgba(111,245,216,.75);box-shadow:var(--gs2),0 0 22px -8px var(--ac)}
+.t.warm.on{background:rgba(255,176,94,.17);border-color:rgba(255,190,120,.8);box-shadow:var(--gs2),0 0 22px -8px var(--wm)}
+.t.cool.on{background:rgba(124,198,255,.17);border-color:rgba(143,206,255,.8);box-shadow:var(--gs2),0 0 22px -8px var(--cl)}
+.t.off,.t.on.off,.t.warm.on.off,.t.cool.on.off{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);box-shadow:none}
+.sbx.w{background:rgba(255,176,94,.13);border-color:rgba(255,190,120,.7)}
+.sbx.s{background:rgba(124,198,255,.13);border-color:rgba(143,206,255,.7)}
+.sbx.off,.sbx.w.off,.sbx.s.off,.sl.off,.act.off,.act.on.off{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);box-shadow:none}
+.chip.ok{background:var(--okd);border-color:rgba(157,252,139,.7)}
+.chip.warn{background:var(--wmd);border-color:rgba(255,190,120,.75)}
+.chip.cool{background:var(--cld);border-color:rgba(143,206,255,.75)}
+.chip.off{background:rgba(255,255,255,.04)}
+
+/* выбранный раздел — светящаяся бирюзовая пилюля */
+.seg button.on,.cseg button.on,.pills button.on,.layout-tools button.on,.currency-seg button.on{background:var(--lit);color:var(--lit-ink);border-color:transparent;box-shadow:var(--lit-s);font-weight:600}
+.seg button,.cseg button,.pills button{border-radius:23px}
+.btn{border-radius:24px}
+.btn.p,.act em{background:var(--lit);color:var(--lit-ink);border-color:transparent;box-shadow:var(--lit-s)}
+.act.on em{background:rgba(255,255,255,.14);color:var(--fg);box-shadow:none}
+.act.off em{background:rgba(255,255,255,.05);box-shadow:none}
+.btn.bad{background:var(--badd);border-color:var(--bad)}
+.lvl button.on{background:rgba(255,176,94,.2);border-color:var(--wm)}
+.check.yes,.tg.yes::after{box-shadow:0 0 12px rgba(111,245,216,.55)}
+.row{border-bottom-color:rgba(255,255,255,.1)}
+.jc .jh{background:rgba(255,255,255,.07)}
+.jc.sum .jh{background:rgba(111,245,216,.12)}
+.jrow{background:none}
+.jr-total{background:var(--sum)}
+.map{background:rgba(255,255,255,.06)}
+
+/* ---------- нижняя панель: стеклянная, парит над экраном */
+.tabs{margin:0 6px calc(8px + var(--skin-safe-bottom));padding:5px 2px;border:1px solid rgba(255,255,255,.2);border-radius:32px;background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -9px 16px -10px rgba(140,255,230,.18),0 18px 34px -14px rgba(0,0,0,.9)}
+.tabs button{border-radius:26px;color:var(--mu);letter-spacing:-.3px}
+.tabs button.on{background:var(--lit);color:var(--lit-ink);box-shadow:var(--lit-s);margin:0 -3px;padding-left:4px;padding-right:4px}
+.tabs button.on::before{display:none}
+#screen{padding-bottom:14px}
+
+/* ---------- окно действия и подсказка */
+.sheetbg{background:rgba(2,4,12,.56)}
+#sheet.c3-zone .sheetbg{background:linear-gradient(rgba(2,4,12,0) 42%,rgba(2,4,12,.72) 62%)}
+#sheet.c3-zone .sheet{max-height:46%}
+/* окно детали не перекрывает машину: её детали нажимаются и при открытом окне */
+#sheet.c3-zone .sheetbg{pointer-events:none;animation:none}
+#sheet.c3-zone .sheet{pointer-events:auto}
+#sheet.c3-zone .sheet{background:linear-gradient(160deg,rgba(34,45,74,.97),rgba(12,17,32,.98) 60%,rgba(18,30,47,.97))}   /* окно детали не просвечивает: под ним теперь живой экран */
+.sheet{background:linear-gradient(160deg,rgba(40,52,84,.9),rgba(12,17,32,.94) 60%,rgba(20,34,52,.92));border-color:rgba(255,255,255,.22);border-radius:28px;
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 28px 80px rgba(0,0,0,.75)}
+.sheet .two{background:linear-gradient(rgba(14,20,36,0),#0e1424 30%);border-top:0}
+.sheet .x{border-radius:50%}
+#toast{background:linear-gradient(180deg,#f2fffb,#bff7ea);color:#03241f;border-radius:18px;box-shadow:0 14px 34px -10px rgba(0,0,0,.8),0 0 24px rgba(80,240,205,.3)}
+#layout-report{background:#060a16}
+#layout-report textarea{background:rgba(255,255,255,.06)}
+.credit{color:var(--mu2)}
+.c3-credit{margin:0 0 4px;text-align:center;font-size:11px;color:var(--mu2);letter-spacing:.02em}
+
+/* ---------- живая машина в карточке схемы: подписей нет, нажимаются сами детали */
+#s3-park{position:fixed;left:-200vw;top:0;width:360px;height:400px;visibility:hidden;pointer-events:none}
+#s3-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;outline:0;display:block;-webkit-tap-highlight-color:transparent}
+.car-wrap.c3{overflow:visible}
+.c3-slot{position:absolute;inset:0;background:radial-gradient(46% 30% at 50% 52%,rgba(111,245,216,.2),transparent 100%) no-repeat center/100% 100%}
+.c3[data-c3="clim"] .c3-slot,.c3[data-c3="battery"] .c3-slot{background-image:radial-gradient(34% 44% at 50% 50%,rgba(111,245,216,.2),transparent 100%)}
+.c3-slot.snap{background-size:100% 100%;background-repeat:no-repeat}
+.c3 .car3d{position:relative;pointer-events:none}
+.c3 .car3d .hot{pointer-events:none}
+.c3-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.c3-wait .c3-load{display:flex}
+.c3-wait .car3d .badge,.c3-wait .c3-ring{opacity:0}
+.car3d .ln{fill:var(--fg);font-weight:500}
+.car3d text{paint-order:stroke;stroke:rgba(4,6,15,.7);stroke-width:2.6px;stroke-linejoin:round}
+.car3d .badge .bg{fill:rgba(16,24,44,.72);stroke:rgba(255,255,255,.38)}
+.car3d .badge.on .bg{fill:rgba(10,16,30,.86);stroke:var(--bc);filter:drop-shadow(0 0 5px var(--bc))}
+.car3d .badge.sel .bg{stroke:#6ff5d8;stroke-width:1.8}
+.c3-pulse{fill:none;stroke:#6ff5d8;stroke-width:1.6;pointer-events:none}
+.c3[data-c3="clim"] #s3-cv{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.c3-unl #s3-cv{filter:drop-shadow(0 0 7px rgba(255,170,90,.6))}
+.c3[data-c3="battery"] #s3-cv{opacity:.62;pointer-events:none}
+.c3-batt{fill:rgba(111,245,216,.12);stroke:#6ff5d8;stroke-width:1.4;filter:drop-shadow(0 0 8px rgba(111,245,216,.6))}
+.c3-batt-v{fill:#eafffa;font-family:var(--head);font-size:17px;font-weight:600}
+.auto-power{border-radius:50%;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.auto-power.pw-on{color:#9dfc8b;border-color:#9dfc8b;background:rgba(120,255,140,.16);box-shadow:0 0 18px -4px #9dfc8b}
+.auto-power.pw-off{color:#ff7a72;border-color:#ff7a72;background:rgba(255,90,82,.14)}
+.car-page-nav .active{color:var(--ac)}
+/* «Вернуть вид»: появляется, когда машину повернули */
+.c3-reset{position:absolute;right:10px;top:6px;width:44px;height:44px;min-width:44px;border-radius:50%;display:none;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);background:rgba(16,24,44,.5);color:var(--fg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:2}
+.c3-moved .c3-reset{display:flex}
+.c3-reset:active{transform:scale(.94)}
+/* круг под пальцем */
+#c3-ripple{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid #6ff5d8;box-shadow:0 0 14px rgba(111,245,216,.55);pointer-events:none;opacity:0;z-index:40}
+#c3-ripple.go{animation:c3rip .5s ease-out}
+@keyframes c3rip{from{opacity:.95;transform:scale(.2)}to{opacity:0;transform:scale(1)}}
+.legend.c3-hint{gap:1px 10px;flex-direction:column;align-items:center;line-height:1.35}
+.legend.c3-hint span{text-align:center;text-wrap:balance}
+.sheetbg{touch-action:manipulation}
+
+/* узкий телефон, четыре раздела в ряд: название раздела важнее значка */
+@media (max-width:339px){.cseg[style*="repeat(4"] button svg{display:none}.cseg[style*="repeat(4"] button{padding:0 3px}}
+
+/* шесть вкладок: длинное «Управление» помещается целиком, без многоточия */
+.tabs button span{overflow:visible;text-overflow:clip}
+.tabs[data-n="6"] button{font-size:10px;letter-spacing:-.4px}
+@media (max-width:409px){.tabs[data-n="6"] button{font-size:9px;letter-spacing:-.45px}}
+@media (max-width:339px){.tabs[data-n="6"] button{font-size:8.5px;letter-spacing:-.5px}}
+
+/* узкие телефоны: название машины и подписи вкладок помещаются целиком */
+@media (max-width:379px){.brand .name{font-size:15px;letter-spacing:-.2px}.tabs button{font-size:10px;letter-spacing:-.35px}}
+@media (max-width:339px){.brand .name{font-size:12px;letter-spacing:-.5px;gap:3px}.tabs button{font-size:9px}.tabs{margin-left:3px;margin-right:3px}}
+
+#screen{overflow-anchor:none}   /* место экрана при перерисовке держит сам скин */
