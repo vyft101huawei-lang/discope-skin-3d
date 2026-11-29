@@ -124,7 +124,7 @@ function screenExtra(kind) {
       row('Источник', scalarVal(c.pos_src)) + row('Состояние', scalarVal(c.pos_state)) + row('Доверие', scalarVal(c.pos_trusted))) +
     extraSection('Программа на машине', row('Режим программы', scalarVal(c.app_mode)) + row('Безопасный режим', scalarVal(c.safe_mode)) + row('Причина ограничения', scalarVal(c.safe_reason)) +
       row('Циклические сбои', scalarVal(c.app_crashloop)) + row('Код модели', textVal(c.model_id)) + row('Идентификатор машины', textVal(c.device)) + upd) +
-    extraSection('Подробнее', link('Возможности машины','data-cap-report="1"','sliders')+link('Полная диагностика 1.72', 'data-layout-report="1"', 'pulse') + link('Журнал скина', 'data-skinlog="1"', 'hist') + link('Оборудование', 'data-sub="equipment"', 'sliders') + link('Выгрузка дополнительных полей', 'data-extendeddiag="1"', 'book') + link('Очистить журнал', 'data-skinlogclear="1"', 'x'));
+    extraSection('Подробнее', link('Возможности машины','data-cap-report="1"','sliders')+link('Полная диагностика '+SKIN_V, 'data-layout-report="1"', 'pulse') + link('Журнал скина', 'data-skinlog="1"', 'hist') + link('Оборудование', 'data-sub="equipment"', 'sliders') + link('Выгрузка дополнительных полей', 'data-extendeddiag="1"', 'book') + link('Очистить журнал', 'data-skinlogclear="1"', 'x'));
 }
 
 

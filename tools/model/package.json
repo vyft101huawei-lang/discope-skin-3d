@@ -1,0 +1,19 @@
+{
+  "name": "discope-skin-3d-model-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Инструменты подготовки 3D-модели машины для скина DiScope 3D",
+  "type": "module",
+  "scripts": {
+    "inspect": "node inspect.mjs",
+    "model": "node export.mjs",
+    "textures": "node textures.mjs",
+    "lib": "sh build-lib.sh"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.5",
+    "three": "^0.170.0"
+  }
+}

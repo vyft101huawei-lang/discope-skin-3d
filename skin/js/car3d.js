@@ -9,29 +9,19 @@
 var C3 = { ok: false, failed: false, started: false, cv: null, park: null, wrap: null, svg: null, mode: '', dyn: [], vb: null, W: 0, H: 0, k: 1, ox: 0, oy: 0,
   tap: null, last: null, tapT: 0, zoneBack: null, zoneAt: '', snaps: {}, snapSig: {}, sig: '', snapT: 0, focus: '', flash: '', flashT: 0, locked: null, blinkT: 0, blinking: false, lamps: 0, first: true,
   view: null, viewC: null, user: false, saveT: 0, from: null, pulse: '', aim: '', hold: '', out: null, eat: 0, pd: null, log: [], zfix: undefined };
-var C3_DEF = { az: 0.68, el: 0.2 };                           // машина по умолчанию: три четверти спереди слева
+var C3_CAR = window.S3_CAR || { view: {}, viewCabin: {}, viewTop: {}, cabin: {}, battery: {}, zoom: {}, wheels: {}, points: {}, pairs: {}, spots: {}, rearGlass: {}, portGrab: [0, 0, 0], credit: '' };   // паспорт модели: js/car-config.js
+var C3_DEF = C3_CAR.view;                                      // машина по умолчанию: три четверти спереди слева
 var C3_DBL = 360;                                              // мс между касаниями двойного нажатия
 var C3_SLOP = 9, C3_TAPMS = 700;                               // касание: палец сдвинулся не больше 9 px и поднят не позже 0,7 с
-var C3_ZOOM = { k: 1.4, s: 0.55, kc: 1.22, sc: 0.32 };          // приближение к выбранной детали: во сколько раз ближе и насколько взгляд смещается к ней (соседние детали остаются в кадре)
-var C3_WH = { wheel_fl: [0.9, 0.37, 1.58], wheel_fr: [-0.9, 0.37, 1.58], wheel_rl: [0.9, 0.37, -1.56], wheel_rr: [-0.9, 0.37, -1.56] };
-var C3_DEFC = { az: Math.PI, el: 1.32 };                       // салон: сверху, перед — вверху
-var C3_TOP = { az: Math.PI, el: 1.5708 };                      // страница «Батарея»: строго сверху
-var C3_CABIN = { x: 1.14, y0: 0.4, y1: 1.0, z0: -1.70, z1: 1.02 };   // кадр салона: оба ряда сидений, стёкла и зеркала; капот и багажник — за кадром
+var C3_ZOOM = C3_CAR.zoom;                                     // приближение к выбранной детали (соседние детали остаются в кадре)
+var C3_WH = C3_CAR.wheels;                                     // середины колёс
+var C3_DEFC = C3_CAR.viewCabin;                                // салон: сверху, перед — вверху
+var C3_TOP = C3_CAR.viewTop;                                   // страница «Батарея»: строго сверху
+var C3_CABIN = C3_CAR.cabin;                                   // кадр салона: оба ряда сидений, стёкла и зеркала; капот и багажник — за кадром
 var C3_BODY = { x1: 100, x2: 260, y1: 4, y2: 342 };            // место кузова на схеме батареи (в единицах схемы)
 var C3_WARM = 0xff8a2a, C3_COOL = 0x4fd2ff, C3_MINT = 0x6ff5d8;
-// точки на машине (влево +x, вверх +y, вперёд +z) и куда смотрит их поверхность: для значков и кольца выбранной детали
-var C3_AT = {
-  hood: [0, 0.98, 1.72, 0, 1, 0.25], trunk: [0, 1.06, -2.42, 0, 0.4, -1], fg: [0, 1.27, 0.74, 0, 0.8, 0.6], rg: [0, 1.24, -1.86, 0, 0.8, -0.6],
-  door0: [0.9, 0.86, 0.12, 1, 0.15, 0], door1: [-0.9, 0.86, 0.12, -1, 0.15, 0], door2: [0.9, 0.88, -0.92, 1, 0.15, 0], door3: [-0.9, 0.88, -0.92, -1, 0.15, 0],
-  portL: [0.93, 0.98, -1.9, 1, 0.1, -0.2], portR: [-0.93, 0.98, -1.9, -1, 0.1, -0.2],
-  seat0: [0.39, 0.62, 0.02, 0, 1, 0], seat1: [-0.39, 0.62, 0.02, 0, 1, 0], seat2: [0.39, 0.6, -0.98, 0, 1, 0], seat3: [-0.39, 0.6, -0.98, 0, 1, 0],
-  steer: [0.39, 0.95, 0.66, 0, 1, 0], climate: [0, 0.95, 0.92, 0, 1, 0],
-  w0: [0.9, 1.22, 0.12, 1, 0.3, 0], w1: [-0.9, 1.22, 0.12, -1, 0.3, 0], w2: [0.88, 1.22, -0.92, 1, 0.3, 0], w3: [-0.88, 1.22, -0.92, -1, 0.3, 0],
-  sun: [0, 1.47, 0.42, 0, 1, 0], shadeF: [0, 1.48, -0.22, 0, 1, 0], shadeR: [0, 1.46, -1.0, 0, 1, 0],
-  lampLo: [0.72, 0.74, 2.38, 0.5, 0.1, 1], lampHi: [-0.72, 0.74, 2.38, -0.5, 0.1, 1], flash: [0.62, 1.0, -2.46, 0.3, 0.2, -1], find: [-0.62, 1.0, -2.46, -0.3, 0.2, -1],
-  cabL: [0.39, 1.47, 0.1, 0, 1, 0], cabR: [-0.39, 1.47, 0.1, 0, 1, 0], cabRL: [0.39, 1.46, -0.92, 0, 1, 0], cabRR: [-0.39, 1.46, -0.92, 0, 1, 0], cabL2: [0.39, 1.47, -0.4, 0, 1, 0], cabR2: [-0.39, 1.47, -0.4, 0, 1, 0]
-};
-var C3_AT2 = { mirror: [[1.07, 1.04, 0.74, 1, 0.3, 0], [-1.07, 1.04, 0.74, -1, 0.3, 0]] };
+var C3_AT = C3_CAR.points;                                     // точки на машине (влево +x, вверх +y, вперёд +z) и куда смотрит их поверхность: для значков и кольца выбранной детали
+var C3_AT2 = C3_CAR.pairs;                                     // места из двух точек (зеркала)
 var C3_DOOR = { door_lf: 0, door_rf: 1, door_lb: 2, door_rb: 3 };
 var C3_WHEEL = { fl: 'Переднее левое колесо', fr: 'Переднее правое колесо', rl: 'Заднее левое колесо', rr: 'Заднее правое колесо' };
 
@@ -152,7 +142,7 @@ function car3dFit(ms) {
   var m = C3.mode, vb = C3.vb, W = C3.cv.clientWidth, H = C3.cv.clientHeight; C3.fitW = W; C3.fitH = H;
   if (m === 'battery') {
     var k = Math.min(W / vb[2], H / vb[3]), ox = (W - vb[2] * k) / 2, oy = (H - vb[3] * k) / 2;
-    S3D.frame({ x: 0.9, y0: 0.3, y1: 1.0, z0: -2.44, z1: 2.44 }, 0);
+    S3D.frame(C3_CAR.battery, 0);
     S3D.pad(Math.max(0.02, (oy + (C3_BODY.y1 - vb[1]) * k) / H), Math.max(0.02, 1 - (oy + (C3_BODY.y2 - vb[1]) * k) / H), Math.max(0.03, (ox + (C3_BODY.x1 - vb[0]) * k) / W));
   } else if (m === 'clim') { S3D.frame(C3_CABIN, ms); S3D.pad(0.01, 0.01, 0.02); }
   else { S3D.frame(null, ms); S3D.pad(0.05, m === 'home' ? 0.09 : 0.06, 0.015); }
@@ -353,7 +343,7 @@ function car3dMap(m, h, px, py) {
     else if (key === 'body.capr') z = 'portR';
     else if (part === 'trunk') z = m === 'home' && h.mat === 'Ext_Glass' && zoneTiles('rg').own.length ? 'rg' : 'trunk';
     else if (key === 'body.wsh' && m === 'home' && zoneTiles('fg').own.length) z = 'fg';
-    else if (key === 'body.ext') ['portL', 'portR'].forEach(function (p) { var a = C3_AT[p]; if (Math.abs(h.x - a[0]) < 0.2 && Math.abs(h.y - a[1]) < 0.16 && Math.abs(h.z - a[2]) < 0.2) z = p; });   // вокруг лючка — тоже лючок: он маленький
+    else if (key === 'body.ext') ['portL', 'portR'].forEach(function (p) { var a = C3_AT[p]; var g = C3_CAR.portGrab; if (Math.abs(h.x - a[0]) < g[0] && Math.abs(h.y - a[1]) < g[1] && Math.abs(h.z - a[2]) < g[2]) z = p; });   // вокруг лючка — тоже лючок: он маленький
   } else if (m === 'win') {
     if (part in C3_DOOR) z = 'w' + C3_DOOR[part];
     else if (key === 'body.roof') z = car3dNear(h, car3dRoofZones().map(function (k) { return [k, k]; }));
@@ -365,7 +355,7 @@ function car3dMap(m, h, px, py) {
     var t = S3D.pick(px, py, /wsh|\.win|Ext_Glass|roof/);     // что видно сквозь стекло
     if (t && t.key === 'body.int' && /^seat\d$|^steer$/.test(t.reg)) z = t.reg;
     else if (key === 'body.wsh') z = 'fg';
-    else if ((part === 'trunk' && h.mat === 'Ext_Glass') || (Math.abs(h.x) < 0.8 && (h.z < -1.52 || (t && t.z < -1.52)))) z = 'rg';   // за спинками заднего ряда — заднее стекло
+    else if ((part === 'trunk' && h.mat === 'Ext_Glass') || (Math.abs(h.x) < C3_CAR.rearGlass.x && (h.z < C3_CAR.rearGlass.z || (t && t.z < C3_CAR.rearGlass.z)))) z = 'rg';   // за спинками заднего ряда — заднее стекло
     else if (part in C3_DOOR && /^mirror/.test(h.reg)) z = 'mirror';
     else if (t && t.key === 'body.int') z = 'climate';
   }
@@ -456,9 +446,9 @@ function car3dMirror(mode) {
   S3D.air(mode === 'clim' && clim, want !== null && cab !== null && want > cab + 1 ? C3_WARM : want !== null && cab !== null && want < cab - 1 ? C3_COOL : C3_MINT);
   [0, 1, 2, 3].forEach(function (i) {
     var ts = mode === 'clim' ? seatTiles(i).filter(function (t) { return !isMassage(t) && isOn(t); }) : [], v = ts.some(function (t) { return kind(t).vent; }), h = !v && ts.length > 0;
-    S3D.spot('seat' + i, [i % 2 ? -0.39 : 0.39, 0.9, i < 2 ? -0.1 : -1.1], [0.74, 1.0], h ? C3_WARM : v ? C3_COOL : 0);
+    var sp = C3_CAR.spots['seat' + i]; if (sp) S3D.spot('seat' + i, sp.at, sp.size, h ? C3_WARM : v ? C3_COOL : 0);
   });
-  S3D.spot('wheel', [0.39, 1.0, 0.62], [0.6, 0.46], mode === 'clim' && pick(function (k) { return k.steer && !k.seat; }).some(isOn) ? C3_WARM : 0);
+  if (C3_CAR.spots.steer) S3D.spot('wheel', C3_CAR.spots.steer.at, C3_CAR.spots.steer.size, mode === 'clim' && pick(function (k) { return k.steer && !k.seat; }).some(isOn) ? C3_WARM : 0);
   // включённый обогрев виден на самой детали: стекло и зеркала светятся тёплым
   var warm = mode === 'home' || mode === 'clim';
   S3D.mark('glass', warm && zoneTiles('fg').own.some(isOn) ? C3_WARM : 0); S3D.mark('rglass', warm && zoneTiles('rg').own.some(isOn) ? C3_WARM : 0);

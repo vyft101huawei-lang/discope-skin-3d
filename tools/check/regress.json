@@ -1,0 +1,10 @@
+[["settle"],["zones","home"],["shot","T_home"],
+ ["js","car3dOpen('door0');null"],["settle"],["wait",900],["zones","home_door0"],["shot","T_door0"],
+ ["js","sheet=null;draw();null"],["settle"],
+ ["js","carPage=1;draw();null"],["settle"],["shot","T_batt"],
+ ["js","carPage=0;tab='controls';ctl='clim';draw();null"],["settle"],["zones","clim"],["shot","T_clim"],
+ ["js","ctl='body';draw();null"],["settle"],["zones","body"],["shot","T_body"],
+ ["js","car3dOpen('trunk');null"],["settle"],["wait",900],["zones","body_trunk"],["shot","T_trunk"],
+ ["js","sheet=null;ctl='win';draw();null"],["settle"],["zones","win"],["shot","T_win"],
+ ["js","ctl='light';draw();null"],["settle"],["zones","light"],["shot","T_light"],
+ ["js","JSON.stringify({box:S3D.box(),center:S3D.center(),angles:S3D.angles(),info:{tris:S3D.info.tris,ok:S3D.info.ok}})"]]

@@ -127,7 +127,7 @@ function screenCar() {
   // где стоит
   h += '<div class="sec"><span>' + L('Где стоит') + '</span></div><section class="card" style="padding:2px 12px"><button class="row" data-tab="map">' + I('pin', 22) +
     '<span class="k">' + (has(c.address) ? esc(c.address) : isNum(c.lat) && isNum(c.lon) ? c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) : '—') + '</span><span class="go">' + I('chev', 20) + '</span></button></section>';
-  h += '<div class="credit" lang="en"><i></i><span>Design by <b>OldRiddle</b></span><i></i></div><p class="c3-credit">' + L('модель машины') + ': GARAGISTA, CC BY 4.0</p>';
+  h += '<div class="credit" lang="en"><i></i><span>Design by <b>OldRiddle</b></span><i></i></div><p class="c3-credit">' + L('модель машины') + ': ' + esc(C3_CAR.credit) + '</p>';
   return h;
 }
 function quickList() {

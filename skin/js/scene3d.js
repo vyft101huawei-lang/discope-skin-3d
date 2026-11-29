@@ -1,4 +1,4 @@
-/* scene3d.js — живая 3D-сцена машины: модель, свет, камера, открытие дверей и акценты.
+/* DiScope 3D · scene3d.js — живая 3D-сцена машины: модель, свет, камера, открытие дверей и акценты.
    Экраны сценой только управляют: S3D.init, S3D.set, S3D.view, S3D.focus, S3D.project. */
 var S3D = (function () {
   'use strict';
@@ -10,8 +10,9 @@ var S3D = (function () {
   var st = { door_lf: 0, door_rf: 0, door_lb: 0, door_rb: 0, trunk: 0, hood: 0, capl: 0, capr: 0, roof: 0, lights: 0, win_lf: 0, win_rf: 0, win_lb: 0, win_rb: 0, glow: 0, air: 0 };
   var tw = {}, subs = [], focusKey = null, focusT = 0;
   var info = { ok: false, gl: '', tris: 0, loadMs: 0, fps: 0, why: '', busy: false };
-  var PAINT = 0x05070a, CHARGE = 'r';                              // цвет кузова; лючок зарядки справа (r) или слева (l)
-  var RING = { x: 1.3, z: 2.86 }, TARGET = new T.Vector3(0, 0.66, 0), BOX = { x: 1.0, y0: 0, y1: 1.5, z0: -2.6, z1: 2.6 };
+  var CAR = window.S3_CAR || {};                                   // паспорт модели: js/car-config.js
+  var PAINT = CAR.paint, CHARGE = CAR.charge;                       // цвет кузова; лючок зарядки справа (r) или слева (l)
+  var RING = CAR.ring, OPEN = CAR.open, LAMPS = CAR.lamps, TARGET = new T.Vector3(0, 0.66, 0), BOX = { x: 1.0, y0: 0, y1: 1.5, z0: -2.6, z1: 2.6 };
   var zm = { x: 0, y: 0, z: 0, k: 1, b: 0 };                              // приближение к выбранной детали: куда сдвинут взгляд и во сколько раз ближе камера
   var FR = null;                                                    // свой кадр (например, только салон); null — вся машина с кольцом
   var v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), v4 = new T.Vector3(), qa = new T.Quaternion(), qb = new T.Quaternion();
@@ -39,7 +40,8 @@ var S3D = (function () {
       intPl: texture('intPl', true), intPlMR: texture('intPlO', false, 1), intPlAO: texture('intPlO', false, 2), cloth: texture('cloth', true), clothO: texture('clothO', false),
       intImg: texture('intImg', true), lea2: texture('lea2', true), lea: texture('lea', true), leaO: texture('leaO', false, 1), leaO0: texture('leaO', false, 0), ipaintO: texture('ipaintO', false)
     };
-    tx.lea2.repeat.set(60, 60); tx.lea2.offset.set(-0.5, -0.5);
+    var tile = CAR.texTile || {};                                   // текстуры, которые кладутся плиткой, — из паспорта модели
+    for (var tk in tile) if (tx[tk]) { tx[tk].repeat.fromArray(tile[tk].repeat || [1, 1]); tx[tk].offset.fromArray(tile[tk].offset || [0, 0]); }
     var P = T.MeshPhysicalMaterial, S = T.MeshStandardMaterial;
     function paint(ao) { return new P({ color: PAINT, metalness: 0.55, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.03, aoMap: ao, aoMapIntensity: 0.8, envMap: env, envMapIntensity: 1.45 }); }
     mats.Ext_Paint = paint(tx.paintO); mats.Int_Paint = paint(tx.ipaintO);
@@ -169,9 +171,10 @@ var S3D = (function () {
       b.getCenter(m.position); m.scale.set(w, h, 1); m.renderOrder = 5; m.visible = false; G.add(m);
       glows.push({ m: m, g: G, n: new T.Vector3(nrm[0], nrm[1], nrm[2]).normalize() });
     }
-    add('body.lampf', function (p) { return p.z > 1.6 && p.x > 0.3; }, 0xcfe8ff, 1.15, 0.5, [0.45, 0.1, 1]);
-    add('body.lampf', function (p) { return p.z > 1.6 && p.x < -0.3; }, 0xcfe8ff, 1.15, 0.5, [-0.45, 0.1, 1]);
-    add('trunk.lampr', function () { return true; }, 0xff2a1e, 2.3, 0.5, [0, 0.15, -1]);
+    var fd = LAMPS.frontDir, rd = LAMPS.rearDir;
+    add('body.lampf', function (p) { return p.z > LAMPS.frontZ && p.x > LAMPS.frontX; }, LAMPS.frontColor, LAMPS.frontGlow[0], LAMPS.frontGlow[1], fd);
+    add('body.lampf', function (p) { return p.z > LAMPS.frontZ && p.x < -LAMPS.frontX; }, LAMPS.frontColor, LAMPS.frontGlow[0], LAMPS.frontGlow[1], [-fd[0], fd[1], fd[2]]);
+    add('trunk.lampr', function () { return true; }, LAMPS.rearColor, LAMPS.rearGlow[0], LAMPS.rearGlow[1], rd);
   }
   function aimGlows() {
     for (var i = 0; i < glows.length; i++) {
@@ -197,23 +200,20 @@ var S3D = (function () {
   // подсветка детали: список кусков модели, какие материалы светятся и (если нужно) рамка в координатах кузова — влево +x, вверх +y, вперёд +z
   var EXT = /^Ext_(Paint|Glass|Image)/, ANY = /./;
   function F(p, m, b) { return { p: p, m: m || EXT, b: b || null }; }
-  var REG = {                                                       // места в салоне и на кузове, у которых нет своей детали в модели
-    seat0: [0.12, 0.2, -0.5, 0.72, 1.4, 0.44], seat1: [-0.72, 0.2, -0.5, -0.12, 1.4, 0.44], seat2: [0.1, 0.2, -1.6, 0.76, 1.4, -0.62], seat3: [-0.76, 0.2, -1.6, -0.1, 1.4, -0.62],
-    steer: [0.2, 0.62, 0.44, 0.6, 1.16, 0.84], dash: [-0.84, 0.5, 0.84, 0.84, 1.3, 1.6], mirrorL: [0.96, 0.86, 0.45, 1.3, 1.3, 1.1], mirrorR: [-1.3, 0.86, 0.45, -0.96, 1.3, 1.1]
-  };
+  var REG = CAR.regions, BX = CAR.boxes;                           // места в салоне и на кузове, у которых нет своей детали в модели, и рамки подсветки — из паспорта модели
   var FOCUS = {
     lock: [F(['door_lf.main', 'door_rf.main', 'door_lb.main', 'door_rb.main'])], door_lf: [F(['door_lf.main'])], door_rf: [F(['door_rf.main'])], door_lb: [F(['door_lb.main'])], door_rb: [F(['door_rb.main'])],
     trunk: [F(['trunk.main', 'trunk.lampr'])], hood: [F(['body.hood'])], charge: [F(['body.cap' + CHARGE])], capl: [F(['body.capl'])], capr: [F(['body.capr'])], climate: [F(['body.roof'])],
     lights: [F(['body.lampf', 'trunk.lampr'])], window: [F(['door_lf.win', 'door_rf.win', 'door_lb.win', 'door_rb.win'])], roof: [F(['body.roof'])], body: [F(['body.ext'])],
     win_lf: [F(['door_lf.win'])], win_rf: [F(['door_rf.win'])], win_lb: [F(['door_lb.win'])], win_rb: [F(['door_rb.win'])], lampf: [F(['body.lampf'])], lampr: [F(['trunk.lampr'])],
-    glass: [F(['body.wsh'], null, [-9, -9, 0.3, 9, 9, 9])], rglass: [F(['trunk.main'], /^Ext_Glass/)],
+    glass: [F(['body.wsh'], null, BX.glass)], rglass: [F(['trunk.main'], /^Ext_Glass/)],
     lampfL: [F(['body.lampf'], null, [0, -9, -9, 9, 9, 9])], lampfR: [F(['body.lampf'], null, [-9, -9, -9, 0, 9, 9])],
     lamprL: [F(['trunk.lampr'], null, [0, -9, -9, 9, 9, 9])], lamprR: [F(['trunk.lampr'], null, [-9, -9, -9, 0, 9, 9])],
     wheel_fl: [F(['body.wheelf', 'body.wheel'], ANY, [0, -9, 0, 9, 9, 9])], wheel_fr: [F(['body.wheelf', 'body.wheel'], ANY, [-9, -9, 0, 0, 9, 9])],
     wheel_rl: [F(['body.wheelf', 'body.wheel'], ANY, [0, -9, -9, 9, 9, 0])], wheel_rr: [F(['body.wheelf', 'body.wheel'], ANY, [-9, -9, -9, 0, 9, 0])],
     seat0: [F(['body.int'], /^Int_(Leather|Cloth)/, REG.seat0)], seat1: [F(['body.int'], /^Int_(Leather|Cloth)/, REG.seat1)], seat2: [F(['body.int'], /^Int_(Leather|Cloth)/, REG.seat2)], seat3: [F(['body.int'], /^Int_(Leather|Cloth)/, REG.seat3)],
-    steer: [F(['body.int'], ANY, REG.steer)], dash: [F(['body.int'], ANY, REG.dash), F(['body.int'], ANY, [-0.2, 0.2, -0.56, 0.2, 1.1, 0.84])],
-    rshelf: [F(['body.int', 'trunk.main', 'body.ext'], ANY, [-0.8, 0.3, -2.4, 0.8, 1.5, -1.5])],
+    steer: [F(['body.int'], ANY, REG.steer)], dash: [F(['body.int'], ANY, REG.dash), F(['body.int'], ANY, BX.tunnel)],
+    rshelf: [F(['body.int', 'trunk.main', 'body.ext'], ANY, BX.rshelf)],
     mirror: [F(['door_lf.main'], ANY, REG.mirrorL), F(['door_rf.main'], ANY, REG.mirrorR)]
   };
   var RIMV = 'varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;vec4 mv=viewMatrix*w;vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
@@ -264,12 +264,9 @@ var S3D = (function () {
     });
     air = new T.Group(); air.visible = false;
     function V(x, y, z) { return new T.Vector3(x, y, z); }
-    [[0.7, 0.66], [0.17, 0.07], [-0.17, -0.07], [-0.7, -0.66]].forEach(function (e, i) {          // четыре дефлектора на панели
-      var side = i === 0 || i === 3, m = new T.Mesh(ribbon(V(e[0], 0.95, 0.9), V(side ? e[0] * 1.04 : e[0] * 0.9, 1.02, 0.25), V(e[1], 0.9, side ? -0.45 : -0.62), 0.04, side ? 0.12 : 0.1), airMat);
+    (CAR.air || []).forEach(function (e) {                                                        // ленты от дефлекторов — из паспорта модели
+      var m = new T.Mesh(ribbon(V(e.from[0], e.from[1], e.from[2]), V(e.via[0], e.via[1], e.via[2]), V(e.to[0], e.to[1], e.to[2]), e.w[0], e.w[1]), airMat);
       m.renderOrder = 6; air.add(m);
-    });
-    [0.1, -0.1].forEach(function (x) {                                                             // задние дефлекторы в тоннеле
-      var m = new T.Mesh(ribbon(V(x, 0.7, -0.5), V(x * 1.4, 0.86, -0.85), V(x * 2.2, 0.86, -1.3), 0.035, 0.12), airMat); m.renderOrder = 6; air.add(m);
     });
     carG.add(air);
     var cn = document.createElement('canvas'); cn.width = cn.height = 64; var x2 = cn.getContext('2d'), g = x2.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -312,13 +309,13 @@ var S3D = (function () {
     }
   }
   function apply() {
-    ['door_lf', 'door_rf', 'door_lb', 'door_rb'].forEach(function (k) { track(piv[k], st[k]); var w = parts[k + '.win']; if (w) w.position.y = -0.46 * st['win_' + k.slice(5)]; });
+    ['door_lf', 'door_rf', 'door_lb', 'door_rb'].forEach(function (k) { if (!piv[k]) return; track(piv[k], st[k]); var w = parts[k + '.win']; if (w) w.position.y = OPEN.win * st['win_' + k.slice(5)]; });
     ['trunk', 'st_l1', 'st_l2', 'st_r1', 'st_r2'].forEach(function (k) { if (piv[k]) track(piv[k], st.trunk); });
-    if (hinges.hood) hinges.hood.g.rotation.x = -0.78 * st.hood;
-    if (hinges.capl) hinges.capl.g.rotation.y = -1.7 * st.capl;
-    if (hinges.capr) hinges.capr.g.rotation.y = 1.7 * st.capr;
+    if (hinges.hood) hinges.hood.g.rotation.x = OPEN.hood * st.hood;
+    if (hinges.capl) hinges.capl.g.rotation.y = -OPEN.cap * st.capl;
+    if (hinges.capr) hinges.capr.g.rotation.y = OPEN.cap * st.capr;
     var off = st.roof > 0.5; ['body.roof', 'body.roofint'].forEach(function (k) { if (parts[k]) parts[k].visible = !off; });
-    for (var i = 0; i < lampMats.length; i++) lampMats[i].emissiveIntensity = 4.5 * st.lights;
+    for (var i = 0; i < lampMats.length; i++) lampMats[i].emissiveIntensity = LAMPS.power * st.lights;
     if (focusKey) overlay(focusKey).mats.forEach(function (m) { m.uniforms.k.value = st.glow; });
   }
 
@@ -327,7 +324,7 @@ var S3D = (function () {
     var ce = Math.cos(view.el), se = Math.sin(view.el), sa = Math.sin(view.az), ca = Math.cos(view.az);
     var dir = v1.set(sa * ce, se, ca * ce), up = v2.set(-sa * se, ce, -ca * se), right = v3.crossVectors(up, dir);
     var th = Math.tan(cam.fov * Math.PI / 360), pb = pad.b + zm.b, tv = th * (1 - pad.t - pb), tHh = th * cam.aspect * (1 - 2 * pad.s);
-    var dOpen = Math.max(st.door_lf, st.door_rf, st.door_lb, st.door_rb), bx = BOX.x + 1.2 * dOpen, by1 = BOX.y1 + 0.62 * st.trunk + 0.2 * st.hood, bz0 = BOX.z0 - 0.45 * st.trunk;   // открытая крышка багажника выступает назад
+    var dOpen = Math.max(st.door_lf, st.door_rf, st.door_lb, st.door_rb), bx = BOX.x + OPEN.doorOut * dOpen, by1 = BOX.y1 + OPEN.trunkUp * st.trunk + OPEN.hoodUp * st.hood, bz0 = BOX.z0 - OPEN.trunkBack * st.trunk;   // открытая крышка багажника выступает назад
     var d = 0, cy = 0, bz1 = BOX.z1, by0 = BOX.y0;
     if (FR) { bx = FR.x; by0 = FR.y0; by1 = FR.y1; bz0 = FR.z0; bz1 = FR.z1; }
     var i, x, y, z, px, py, pz;
@@ -345,7 +342,7 @@ var S3D = (function () {
     v4.copy(TARGET); v4.x += zm.x; v4.y += zm.y; v4.z += zm.z;
     if (zm.k > 1.001 && !FR) {                                        // приближение: соседние детали остаются в кадре
       for (var it = 0; it < 4; it++) {
-        var mn = 1e9, mx = -1e9, LIM = 0.97, OVER = 1.12, sh = 0, nx, wd, zc = (bz0 + bz1) / 2, hz = (bz1 - bz0) / 2, sx, sz, q;
+        var mn = 1e9, mx = -1e9, LIM = CAR.zoomLimit.edge, OVER = CAR.zoomLimit.over, sh = 0, nx, wd, zc = (bz0 + bz1) / 2, hz = (bz1 - bz0) / 2, sx, sz, q;
         for (i = 0; i < 20; i++) {                                      // очертание кузова: углы скруглены, крыша уже — точнее, чем коробка
           sx = i & 1 ? 1 : -1; sz = i & 2 ? 1 : -1; q = i >> 2;
           x = sx * bx * (q === 0 || q === 1 ? 0.55 : q === 4 ? 0.6 : 1) - v4.x;
@@ -413,6 +410,7 @@ var S3D = (function () {
     var t0 = performance.now(); cv = canvas;
     try {
       if (!T || !window.S3_MODEL) throw new Error('нет данных модели');
+      if (!window.S3_CAR) throw new Error('нет паспорта модели');
       R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) { info.why = String(e && e.message || e); if (done) done(false); return false; }
     R.setClearColor(0x000000, 0); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = T.SRGBColorSpace;

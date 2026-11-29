@@ -1,0 +1,95 @@
+{
+  "id": "denza-z9gt",
+  "title": "DENZA Z9GT",
+  "author": "GARAGISTA",
+  "license": "CC-BY-4.0",
+  "source": "sketchfab.com/3d-models/denza-z9gt-ee07b92fbdfe4795a92d4ce925fccdef",
+  "credit": "DENZA Z9GT by GARAGISTA, CC-BY-4.0",
+  "headerModel": "3D-модель: \"DENZA Z9GT\", автор GARAGISTA (Sketchfab), лицензия CC-BY-4.0. Сетка упрощена для телефона.",
+  "headerTextures": "Текстуры модели \"DENZA Z9GT\" (GARAGISTA, CC-BY-4.0), ужаты для телефона.",
+
+  "src": "../../../model-src/denza-z9gt",
+  "gltf": "scene.gltf",
+
+  "fix": { "scale": 1, "turnY": 0, "move": [0, 0, 0] },
+
+  "pivots": {
+    "Door_LF_100": "door_lf",
+    "Door_LB_117": "door_lb",
+    "Door_RF_128": "door_rf",
+    "Door_RB_145": "door_rb",
+    "Trunk_Body_157": "trunk",
+    "Trunk_Stents_L_1_181": "st_l1",
+    "Trunk_Stents_L_2_183": "st_l2",
+    "Trunk_Stents_R_1_186": "st_r1",
+    "Trunk_Stents_R_2_188": "st_r2"
+  },
+  "hinges": {},
+
+  "bodyParts": [
+    ["^CarShadow", "shadow"],
+    ["^Body_Roof_Internal", "roofint"],
+    ["^Body_Roof_", "roof"],
+    ["^Body_Hood", "hood"],
+    ["^Body_FuelTankCap", "cap"],
+    ["^Body_Windshield", "wsh"],
+    ["^Body_Lamp_", "lampf"],
+    ["^Wheel_(LF|RF)_", "wheelf"],
+    ["^Car_Wheel", "wheel"],
+    ["^Body_Internal", "int"]
+  ],
+  "doorGlass": "^Door_.._Glass",
+  "tailLamp": "^Trunk_Body_TailLamp",
+
+  "materials": {
+    "M_Ext_Paint": "Ext_Paint",
+    "M_Ext_ChromePlastic": "Ext_ChromePlastic",
+    "M_Ext_Glass": "Ext_Glass",
+    "M_Ext_Image": "Ext_Image",
+    "M_Ext_Plate": "Ext_Plate",
+    "M_Ext_Wheel": "Ext_Wheel",
+    "M_ExtCarShadow": "ExtCarShadow",
+    "M_Int_ChromePlastic": "Int_ChromePlastic",
+    "M_Int_Leather": "Int_Leather",
+    "M_Int_Leather02": "Int_Leather02",
+    "M_Int_Cloth": "Int_Cloth",
+    "M_Int_Image": "Int_Image",
+    "M_Int_Paint": "Int_Paint"
+  },
+
+  "simplify": {
+    "Ext_Paint": [0.85, 0.0006],
+    "Ext_ChromePlastic": [0.5, 0.0016],
+    "Ext_Image": [1, 0],
+    "Ext_Glass": [1, 0],
+    "Ext_Wheel": [1, 0],
+    "Ext_Plate": [1, 0],
+    "ExtCarShadow": [1, 0],
+    "Int_Leather": [0.28, 0.004],
+    "Int_ChromePlastic": [0.28, 0.004],
+    "Int_Image": [0.5, 0.003],
+    "Int_Leather02": [0.25, 0.004],
+    "Int_Paint": [0.5, 0.002],
+    "Int_Cloth": [0.3, 0.005]
+  },
+  "uvSets": { "Ext_ChromePlastic": 3, "Int_ChromePlastic": 3, "Int_Leather": 2 },
+
+  "textures": {
+    "shadow":  { "file": "textures/M_ExtCarShadow_baseColor.png",                "size": 128,  "format": "png" },
+    "extPl":   { "file": "textures/M_Ext_ChromePlastic_baseColor.png",           "size": 1024, "format": "png", "colors": 256 },
+    "extPlO":  { "file": "textures/M_Ext_ChromePlastic_metallicRoughness.png",   "size": 1024, "format": "webp", "quality": 84 },
+    "glass":   { "file": "textures/M_Ext_Glass_baseColor.png",                   "size": 256,  "format": "png", "colors": 256 },
+    "extImg":  { "file": "textures/M_Ext_Image_baseColor.jpeg",                  "size": 1024, "format": "webp", "quality": 84 },
+    "paintO":  { "file": "textures/M_Ext_Paint_metallicRoughness.png",           "size": 1024, "format": "webp", "quality": 84 },
+    "wheel":   { "file": "textures/M_Ext_Wheel_baseColor.png",                   "size": 256,  "format": "webp", "quality": 88 },
+    "intPl":   { "file": "textures/M_Int_ChromePlastic_baseColor.png",           "size": 1024, "format": "png", "colors": 256 },
+    "intPlO":  { "file": "textures/M_Int_ChromePlastic_metallicRoughness.png",   "size": 768,  "format": "webp", "quality": 80 },
+    "cloth":   { "file": "textures/M_Int_Cloth_baseColor.png",                   "size": 512,  "format": "webp", "quality": 82 },
+    "clothO":  { "file": "textures/M_Int_Cloth_metallicRoughness.png",           "size": 512,  "format": "webp", "quality": 80 },
+    "intImg":  { "file": "textures/M_Int_Image_baseColor.jpeg",                  "size": 1024, "format": "webp", "quality": 82 },
+    "lea2":    { "file": "textures/M_Int_Leather02_baseColor.png",               "size": 256,  "format": "png", "colors": 256 },
+    "lea":     { "file": "textures/M_Int_Leather_baseColor.png",                 "size": 1024, "format": "png", "colors": 256 },
+    "leaO":    { "file": "textures/M_Int_Leather_metallicRoughness.png",         "size": 768,  "format": "webp", "quality": 80 },
+    "ipaintO": { "file": "textures/M_Int_Paint_metallicRoughness.png",           "size": 512,  "format": "webp", "quality": 80 }
+  }
+}

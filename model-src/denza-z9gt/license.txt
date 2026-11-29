@@ -1,0 +1,11 @@
+Model Information:
+* title:	DENZA  Z9GT
+* source:	https://sketchfab.com/3d-models/denza-z9gt-ee07b92fbdfe4795a92d4ce925fccdef
+* author:	GARAGISTA (https://sketchfab.com/vinishows-1753d1)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "DENZA  Z9GT" (https://sketchfab.com/3d-models/denza-z9gt-ee07b92fbdfe4795a92d4ce925fccdef) by GARAGISTA (https://sketchfab.com/vinishows-1753d1) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
