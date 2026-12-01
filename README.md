@@ -17,6 +17,7 @@
 | Заменить 3D-модель машины на другую | [docs/car-model.md](docs/car-model.md) |
 | Проверить скин перед выдачей | [docs/testing.md](docs/testing.md) |
 | Правила: что скину разрешено и как ведётся работа | [docs/rules.md](docs/rules.md) |
+| Дорожная карта и план развития | [ROADMAP.md](ROADMAP.md) |
 | Чужие части и их лицензии | [NOTICE.md](NOTICE.md) |
 
 ## Что в репозитории
