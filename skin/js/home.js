@@ -95,16 +95,16 @@ function screenCar() {
   if (lt) {
     var lk = keyOf(lt), locked = lkd === true;
     chips += '<button class="chip ' + (lkd === null ? '' : lkd === false ? 'warn' : 'ok') + (canUse(lt) ? '' : ' off') + (busy[lk] ? ' busy' : '') + '" data-tile="' + tiles().indexOf(lt) + '" data-direct="1" aria-label="' + esc((!bare(lt.title) ? lt.title : L('Замки')) + ': ' + verb(lt)) + '"' + (canUse(lt) ? '' : ' aria-disabled="true"') + '>' +
-      (busy[lk] ? '<i class="sp"></i>' : I(lkd === null ? 'info' : locked ? 'lock' : 'unlock', 18)) + (lkd === null ? L('Замки') + ': —' : L(locked ? 'Заперт' : 'Отперт')) + (btOn() ? BT_SVG : '') + '</button>';
-  } else if (lkd !== null) chips += '<span class="chip ' + (lkd ? 'ok' : 'warn') + '">' + I(lkd ? 'lock' : 'unlock', 16) + L(lkd ? 'Заперт' : 'Отперт') + (btOn() ? BT_SVG : '') + '</span>';
+      (busy[lk] ? '<i class="sp"></i>' : I(lkd === null ? 'info' : locked ? 'lock' : 'unlock', 18)) + (btOn() ? BT_SVG : '') + '</button>';
+  } else if (lkd !== null) chips += '<span class="chip ' + (lkd ? 'ok' : 'warn') + '" aria-label="' + esc(L(lkd ? 'Заперт' : 'Отперт')) + '">' + I(lkd ? 'lock' : 'unlock', 16) + (btOn() ? BT_SVG : '') + '</span>';
   if (c.charging) chips += '<span class="chip ok"><i></i>' + L('Заряжается') + (toNum(c.charging_kw) !== null ? ' · ' + num(c.charging_kw) + ' ' + L('кВт') : '') + '</span>';
   else if (c.plugged) chips += '<span class="chip">' + L('Кабель подключён') + '</span>';
   if (c.ac_on === true) chips += '<span class="chip cool"><i></i>' + L('Климат включён') + '</span>';
-  if (c.doors && SIDES.some(function (s) { return c.doors[s] === true; })) chips += '<span class="chip warn"><i></i>' + L('Двери открыты') + '</span>';
-  if (c.trunk_open === true) chips += '<button class="chip warn" data-zone="trunk">' + I('trunk', 18) + L('Багажник открыт') + '</button>';
-  if (c.hood_open === true) chips += '<button class="chip warn" data-zone="hood">' + I('hood', 18) + L('Капот открыт') + '</button>';
-  if (c.windows && SIDES.some(function (s) { return c.windows[s] > 0; })) chips += '<button class="chip cool" data-zone="win">' + I('win', 18) + L('Окна открыты') + '</button>';
-  if (c.sunroof_open === true) chips += '<span class="chip cool"><i></i>' + L('Люк открыт') + '</span>';
+  if (c.doors && SIDES.some(function (s) { return c.doors[s] === true; })) chips += '<span class="chip warn" aria-label="' + esc(L('Двери открыты')) + '">' + I('door', 16) + '</span>';
+  if (c.trunk_open === true) chips += '<button class="chip warn" data-zone="trunk" aria-label="' + esc(L('Багажник открыт')) + '">' + I('trunk', 18) + '</button>';
+  if (c.hood_open === true) chips += '<button class="chip warn" data-zone="hood" aria-label="' + esc(L('Капот открыт')) + '">' + I('hood', 18) + '</button>';
+  if (c.windows && SIDES.some(function (s) { return c.windows[s] > 0; })) chips += '<button class="chip cool" data-zone="win" aria-label="' + esc(L('Окна открыты')) + '">' + I('win', 18) + '</button>';
+  if (c.sunroof_open === true) chips += '<span class="chip cool" aria-label="' + esc(L('Люк открыт')) + '">' + I('sun', 16) + '</span>';
   if (lim) chips += '<span class="chip">' + L('Лимит') + ' ' + num(lim, 0) + '%</span>';
   if (chips) h += '<div class="chips">' + chips + '</div>';
 

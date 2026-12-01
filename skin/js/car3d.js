@@ -40,6 +40,15 @@ TR['Вернуть вид'] = ['Повернути вигляд', 'Reset view'];
 TR['Зоны касания'] = ['Зони дотику', 'Touch zones'];
 TR['Откройте экран с машиной'] = ['Відкрийте екран з машиною', 'Open the screen with the car'];
 TR['Салон'] = ['Салон', 'Cabin'];
+TR['Отображение элементов'] = ['Відображення елементів', 'Show element badges'];
+TR['Значки управления на схеме авто'] = ['Значки керування на схемі авто', 'Control badges on car diagram'];
+TR['Элементы на Главной'] = ['Елементи на Головній', 'Elements on Home'];
+TR['Выберите, что показывать на схеме авто на Главной'] = ['Виберіть, що показувати на схемі авто на Головній', 'Choose what to show on the car diagram on Home'];
+TR['Двери, капот и багажник'] = ['Двері, капот і багажник', 'Doors, hood and trunk'];
+TR['Окна, люк и шторки'] = ['Вікна, люк і шторки', 'Windows, sunroof and shades'];
+TR['Фары и свет'] = ['Фари і світло', 'Headlights and lights'];
+TR['Климат, сиденья и обогревы'] = ['Клімат, сидіння і обігрівачі', 'Climate, seats and heaters'];
+TR['Свет салона'] = ['Світло салону', 'Cabin light'];
 
 function car3dOwns(e) { return !!(e && e.target && e.target.id === 's3-cv'); }     // палец на машине — это поворот, а не листание
 function car3dMoving() { return false; }
@@ -51,6 +60,48 @@ function car3dRoofZones() { var c = D.car || {}; return ['sun', 'shadeF', 'shade
 function car3dCabZones() {
   var rear = zoneTiles('cabRL').own.length || zoneTiles('cabRR').own.length;
   return (rear ? [['cabL', 'cabL'], ['cabR', 'cabR'], ['cabRL', 'cabRL'], ['cabRR', 'cabRR']] : [['cabL', 'cabL2'], ['cabR', 'cabR2']]).filter(function (q) { return zoneTiles(q[0]).own.length > 0; });
+}
+// значки-кружки на всех вкладках с карточкой авто
+var C3_HOME_GROUPS = { body: 'Двери, капот и багажник', win: 'Окна, люк и шторки', light: 'Фары и свет', clim: 'Климат, сиденья и обогревы', cab: 'Свет салона' };
+function car3dBadgeList(mode, groups) {
+  var c = D.car || {}, list = [];
+  groups = groups || {};
+  function add(key, at, ic, on, col, g) { if (capZoneVisible(key) && (mode !== 'home' || groups[g] !== false)) list.push([key, at || key, ic, on, col]); }
+  var bodyOn = function (k) {
+    if (k === 'hood') return c.hood_open === true;
+    if (k === 'trunk') return c.trunk_open === true;
+    if (k === 'portL') return portState('portL') === true;
+    if (k === 'portR') return portState('portR') === true;
+    return (c.doors || {})[SIDES[+k.slice(-1)]] === true;
+  };
+  var bodyIcon = function (k) { return k === 'hood' ? 'hood' : k === 'trunk' ? 'trunk' : /^door/.test(k) ? 'door' : 'ev'; };
+  if (mode === 'home' || mode === 'body') {
+    ['hood', 'trunk', 'portL', 'portR', 'door0', 'door1', 'door2', 'door3'].forEach(function (k) { add(k, k, bodyIcon(k), bodyOn(k), '#ffb26b', 'body'); });
+  }
+  if (mode === 'home' || mode === 'win') {
+    ['w0', 'w1', 'w2', 'w3'].forEach(function (k, i) { var v = (c.windows || {})[SIDES[i]]; add(k, k, 'win', isNum(v) && v > 0, '#7cc4ff', 'win'); });
+    car3dRoofZones().forEach(function (k) { add(k, k, 'sun', k === 'sun' ? c.sunroof_open === true : zoneTiles(k).own.some(isOn), '#7cc4ff', 'win'); });
+  }
+  if (mode === 'home' || mode === 'light') {
+    ['lampLo', 'lampHi'].forEach(function (k) { add(k, k, 'light', zoneTiles(k).own.some(isOn), '#ffe08a', 'light'); });
+    ['flash', 'find'].forEach(function (k) { add(k, k, 'sound', zoneTiles(k).own.some(isOn), '#ffe08a', 'light'); });
+  }
+  if (mode === 'home' || mode === 'clim') {
+    add('fg', 'fg', 'fg', zoneTiles('fg').own.some(isOn), '#ffb26b', 'clim');
+    add('rg', 'rg', 'rg', zoneTiles('rg').own.some(isOn), '#ffb26b', 'clim');
+    [0, 1, 2, 3].forEach(function (i) {
+      var ts = seatTiles(i); if (!ts.length) return;
+      var on = ts.some(isOn), vent = ts.some(function (t) { return kind(t).vent; });
+      add('seat' + i, 'seat' + i, vent ? 'fan' : 'heat', on, vent ? '#7cc4ff' : '#ffb26b', 'clim');
+    });
+    add('steer', 'steer', 'heat', zoneTiles('steer').own.some(isOn), '#ffb26b', 'clim');
+    add('mirror', 'mirror', 'heat', zoneTiles('mirror').own.some(isOn), '#ffb26b', 'clim');
+    add('climate', 'climate', 'clim', zoneTiles('climate').own.some(isOn), '#7cc4ff', 'clim');
+  }
+  if (mode === 'home') {
+    car3dCabZones().forEach(function (q) { add(q[0], q[1], 'light', zoneTiles(q[0]).own.some(isOn), '#ffe08a', 'cab'); });
+  }
+  return list;
 }
 // подсказка под машиной вместо легенды цветов
 function car3dHint(mode) {
@@ -66,8 +117,8 @@ function carSvg(mode) {
     var st = zoneState(key);
     return '<g class="hot badge' + (on ? ' on' : '') + (sel === key ? ' sel' : '') + '" data-zone="' + key + '" data-c3a="' + at + '" data-c3k="b" role="button" tabindex="0" aria-label="' + esc(zoneName(key) + ': ' + st[0]) + '" style="--bc:' + col + '"><circle r="12" class="bg"/>' + SI(ic, -7, -7, 14, on ? col : '#d6e4ec') + '</g>';
   };
-  if (m === 'win') { var rz = car3dRoofZones(); if (rz.length > 1) o += rz.map(function (k) { return badge(k, k, 'sun', k === 'sun' ? c.sunroof_open === true : zoneTiles(k).own.some(isOn), '#7cc4ff'); }).join(''); }
-  if (m === 'light') o += car3dCabZones().map(function (q) { return badge(q[0], q[1], 'light', zoneTiles(q[0]).own.some(isOn), '#ffe08a'); }).join('');
+  var badges = car3dBadgeList(m, m === 'home' ? c3HomeBadges : null);
+  if (badges.length) o += '<g class="c3-badges">' + badges.map(function (b) { return badge(b[0], b[1], b[2], b[3], b[4]); }).join('') + '</g>';
   // вторая страница «Главной»: батарея под полом машины и её значения
   if (m === 'battery') {
     var pct = toNum(c.soc), fill = pct === null ? 0 : Math.max(0, Math.min(100, pct));
@@ -101,7 +152,7 @@ function carSvg(mode) {
   var reset = m === 'battery' ? '' : '<button class="c3-reset" data-c3reset="1" aria-label="' + esc(L('Вернуть вид')) + '" title="' + esc(L('Вернуть вид')) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>';
   return '<div class="car-wrap c3' + (carOnline() === false ? ' pale' : '') + (unl ? ' c3-unl' : '') + (C3.ok ? '' : ' c3-wait') + (car3dOff(m) ? ' c3-moved' : '') + '" data-c3="' + m + '">' +
     '<div class="c3-slot"><div class="c3-load"><i class="sp"></i><span>' + esc(L('Загрузка…')) + '</span></div></div>' +
-    '<svg class="car3d" viewBox="' + (m === 'light' ? '-12 2 384 356' : '-12 -30 384 424') + '" width="100%" role="group" aria-label="' + L('Машина') + '">' + o + '</svg>' + power + reset + '</div>';
+    '<svg class="car3d" viewBox="' + (m === 'light' ? '-12 8 384 340' : '-12 -16 384 360') + '" width="100%" role="group" aria-label="' + L('Машина') + '">' + o + '</svg>' + power + reset + '</div>';
 }
 
 // ---------- холст: убрать перед перерисовкой, поставить в карточку после
@@ -124,7 +175,7 @@ function car3dMount() {
   slot.appendChild(C3.cv);
   C3.wrap = slot.parentNode; C3.svg = C3.wrap.querySelector('svg.car3d'); C3.ring = C3.svg.querySelector('.c3-ring');
   var mode = C3.wrap.getAttribute('data-c3') || 'home', changed = mode !== C3.mode, g0 = car3dGroup(C3.mode), g1 = car3dGroup(mode);
-  C3.mode = mode; C3.vb = mode === 'light' ? [-12, 2, 384, 356] : [-12, -30, 384, 424];
+  C3.mode = mode; C3.vb = mode === 'light' ? [-12, 8, 384, 340] : [-12, -16, 384, 360];
   C3.dyn = [].slice.call(C3.svg.querySelectorAll('[data-c3a]')).map(function (el) { return { el: el, a: el.getAttribute('data-c3a'), k: el.getAttribute('data-c3k'), zone: el.getAttribute('data-zone'), x: 0, y: 0, px: 0, py: 0, hide: true }; });
   car3dSheet(true); C3.keepY = null;
   if (!C3.started) { car3dStart(); return; }
@@ -145,7 +196,7 @@ function car3dFit(ms) {
     S3D.frame(C3_CAR.battery, 0);
     S3D.pad(Math.max(0.02, (oy + (C3_BODY.y1 - vb[1]) * k) / H), Math.max(0.02, 1 - (oy + (C3_BODY.y2 - vb[1]) * k) / H), Math.max(0.03, (ox + (C3_BODY.x1 - vb[0]) * k) / W));
   } else if (m === 'clim') { S3D.frame(C3_CABIN, ms); S3D.pad(0.01, 0.01, 0.02); }
-  else { S3D.frame(null, ms); S3D.pad(0.05, m === 'home' ? 0.09 : 0.06, 0.015); }
+  else { S3D.frame(null, ms); S3D.pad(0.03, m === 'home' ? 0.05 : 0.07, 0.015); }
 }
 // окно детали (дверь, окно, багажник…) открыто — машина остаётся на виду над ним: экран подвигается к схеме, а после закрытия возвращается
 function car3dSheet(redraw) {
@@ -337,12 +388,15 @@ function car3dNear(h, list) {                                  // ближайш
 function car3dMap(m, h, px, py) {
   var key = h.key, part = key.split('.')[0], z = null, ok = capZoneVisible, pair = function (a, b, left) { return ok(a) && ok(b) ? (left ? a : b) : ok(a) ? a : ok(b) ? b : null; };
   if (m === 'home' || m === 'body') {
-    if (part in C3_DOOR) z = 'door' + C3_DOOR[part];
+    if (part in C3_DOOR) z = m === 'home' && /\.win$/.test(key) ? 'w' + C3_DOOR[part] : 'door' + C3_DOOR[part];
     else if (key === 'body.hood') z = 'hood';
     else if (key === 'body.capl') z = 'portL';
     else if (key === 'body.capr') z = 'portR';
     else if (part === 'trunk') z = m === 'home' && h.mat === 'Ext_Glass' && zoneTiles('rg').own.length ? 'rg' : 'trunk';
     else if (key === 'body.wsh' && m === 'home' && zoneTiles('fg').own.length) z = 'fg';
+    else if (key === 'body.roof' && m === 'home') z = car3dNear(h, car3dRoofZones().map(function (k) { return [k, k]; }));
+    else if (key === 'body.lampf' && m === 'home') z = pair('lampLo', 'lampHi', h.x > 0);
+    else if (key === 'trunk.lampr' && m === 'home') z = pair('flash', 'find', h.x > 0);
     else if (key === 'body.ext') ['portL', 'portR'].forEach(function (p) { var a = C3_AT[p]; var g = C3_CAR.portGrab; if (Math.abs(h.x - a[0]) < g[0] && Math.abs(h.y - a[1]) < g[1] && Math.abs(h.z - a[2]) < g[2]) z = p; });   // вокруг лючка — тоже лючок: он маленький
   } else if (m === 'win') {
     if (part in C3_DOOR) z = 'w' + C3_DOOR[part];
@@ -381,6 +435,7 @@ function car3dTapAt(cx, cy, how, at) {
   C3.log.push({ at: new Date().toISOString(), how: how || 'call', mode: C3.mode, tap: [Math.round(cx), Math.round(cy)], canvas: [Math.round(q.rc.left), Math.round(q.rc.top), Math.round(q.rc.width), Math.round(q.rc.height)], scene: q.sz, point: [Math.round(px), Math.round(py)], scale: typeof layoutScale === 'number' ? layoutScale : null, zoomFix: C3.zfix, dpr: window.devicePixelRatio, part: hit.key || null, zone: hit.zone || (hit.wheel ? 'wheel_' + hit.wheel : null), double: dbl, sheet: sheet && sheet.t === 'zone' ? sheet.key : null }); if (C3.log.length > 20) C3.log.shift();
   if (dbl) {
     var z = prev.hit.zone || hit.zone;                          // двойное касание запускает деталь первого касания
+    if (z && /^(sun|shadeF|shadeR)$/.test(z) && C3.mode === 'home') { car3dCabin(); return; }   // на Главной двойное касание крыши — в салон
     if (z) car3dRun(z); else if (!hit.wheel && !prev.hit.wheel) car3dCabin();
     return;
   }

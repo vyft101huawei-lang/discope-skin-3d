@@ -111,7 +111,7 @@ discope-skin-3d/
 | 19 | `more.js` | `screenMore()`, `screenSettings()` | 6–9, 18 |
 | 20 | `sheet.js` | `sheetHtml()`, `drawSheet()` | 6–11 |
 | 21 | `layout.js` | `layoutApply()`, `layoutReport()` | 6–8, 11 |
-| 22 | `app.js` | `draw()`, `act()`, `press()`, запуск | все |
+| 22 | `app.js` | `draw()`, `act()`, `press()`, `powerState()`, `powerStart()`, `powerOff()`, `closeDoorsAndLock()`, запуск | все |
 
 Функции вызываются только во время работы, а не во время загрузки, поэтому файл может вызывать функцию из файла ниже
 (например, любой экран вызывает `draw()` из `app.js`). Но переменные верхнего уровня должны быть объявлены выше.

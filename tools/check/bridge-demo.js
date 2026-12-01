@@ -128,6 +128,8 @@ window.DiScope = (function () {
     notify: { get: async function () { return { events: NOTIFY.events.slice(), all: NOTIFY.all }; }, set: async function (l) { api._log.push('notify:' + l.join(',')); NOTIFY.events = l.slice(); return { ok: true }; } },
     send: async function (cmd, args) {
       api._log.push('send:' + cmd + (args ? ':' + JSON.stringify(args) : ''));
+      console.log('DEMO SEND', cmd, args);
+      window.__lastSend = cmd + (args ? ':' + JSON.stringify(args) : '');
       if (!car || car.online === false) return { ok: false, text: 'машина не на связи' };
       await new Promise(function (r) { setTimeout(r, /slow/.test(q) ? 4000 : 500); });
       if (/fail=1/.test(q)) return { ok: false, text: 'машина не ответила' };
@@ -136,6 +138,8 @@ window.DiScope = (function () {
       if (cmd === 'keyless_lock' || cmd === 'keyless_unlock') { car.locked = cmd === 'keyless_lock'; S.forEach(function (s) { car.locks[s] = car.locked; }); }
       else if (/keyless_ac_/.test(cmd)) car.ac_on = /_on$/.test(cmd);
       else if (/keyless_(open|close)_trunk/.test(cmd)) car.trunk_open = /open/.test(cmd);
+      else if ((m = /^keyless_(open|close)_door_(fl|fr|rl|rr)$/.exec(cmd))) car.doors[m[2]] = /open/.test(m[1]);
+      else if ((m = /^electric_door_(fl|fr|rl|rr)_(on|off)$/.exec(cmd))) { car.doors[m[1]] = m[2] === 'on'; ST['electric_door_' + m[1]] = m[2] === 'on'; }
       else if (cmd === 'window_vent') S.forEach(function (s) { car.windows[s] = 20; });
       else if (cmd === 'window_close' || cmd === 'keyless_close_windows') S.forEach(function (s) { car.windows[s] = 0; });
       else if (/^sunroof_(open|close)$/.test(cmd)) car.sunroof_open = /open/.test(cmd) && !(args && args.level === 0);

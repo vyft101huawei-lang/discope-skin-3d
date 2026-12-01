@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- DiScope 3D · index.html — каркас страницы и порядок подключения файлов. Порядок скриптов менять нельзя: каждый файл пользуется тем, что объявлено выше. Карта проекта — docs/project-map.md в репозитории. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiScope 3D</title>
+<link rel="stylesheet" href="css/base.css?v=336a">
+<link rel="stylesheet" href="css/glass.css?v=336a">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div id="app">
+  <header class="top" id="top"></header>
+  <main id="screen"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<!-- живая 3D-машина: один холст на весь скин, экраны ставят его в свою карточку -->
+<div id="s3-park" aria-hidden="true"><canvas id="s3-cv"></canvas></div>
+<script src="/tools/check/bridge-demo.js?v=336a"></script>
+<script src="js/lib3d.js?v=336a"></script>
+<script src="js/model.js?v=336a"></script>
+<script src="js/model-tex.js?v=336a"></script>
+<script src="js/car-config.js?v=336a"></script>
+<script src="js/scene3d.js?v=336a"></script>
+<script src="js/dict.js?v=336a"></script>
+<script src="js/core.js?v=336a"></script>
+<script src="js/tiles.js?v=336a"></script>
+<script src="js/frame.js?v=336a"></script>
+<script src="js/zones.js?v=336a"></script>
+<script src="js/car3d.js?v=336a"></script>
+<script src="js/carflat.js?v=336a"></script>
+<script src="js/home.js?v=336a"></script>
+<script src="js/scn.js?v=336a"></script>
+<script src="js/controls.js?v=336a"></script>
+<script src="js/trips.js?v=336a"></script>
+<script src="js/map.js?v=336a"></script>
+<script src="js/info.js?v=336a"></script>
+<script src="js/more.js?v=336a"></script>
+<script src="js/sheet.js?v=336a"></script>
+<script src="js/layout.js?v=336a"></script>
+<script src="js/app.js?v=336a"></script>
+</body>
+</html>

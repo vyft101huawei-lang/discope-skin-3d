@@ -134,7 +134,7 @@ function tempSpec(cmd) {
   if (Array.isArray(r)) { a = toNum(r[0]); b = toNum(r[1]); }
   else if (r && typeof r === 'object') { a = toNum(r.min); b = toNum(r.max); st = toNum(r.step); }
   if (a === null || b === null || !(b > a)) return { c: c, ok: false };
-  if(!(st>0))st=toNum(c.step);if(!(st>0))return {c:c,ok:false};
+  if(!(st>0))st=toNum(c.step);if(!(st>0))st=1;
   return { c: c, ok: true, min: a, max: b, step: st };
 }
 function tempSnap(sp, v) {                    // к шагу и в границы диапазона машины

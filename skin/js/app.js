@@ -114,13 +114,22 @@ function powerStart(cmd, pointer) {
   if (started.power || powerBusy()) return;
   if (wireBusy[wireKey(cmd)]) { toast(L('Предыдущая команда ещё не ответила')); return; }
   if (pointer && repeatTap(['command', device, cmd, undefined], pointer)) return;
+  var cm = cache.cmds || {}, unlock = cm.keyless_unlock;
+  var same = function () { return started === busy && device === currentCar(); };
   started.power = true; draw();
-  sendWithDeadline(cmd).then(function (r) {
-    delete started.power; r = r || {};
-    if (started !== busy || device !== currentCar()) return;
-    if (r.cancelled) { draw(); return; }
-    if (!r.ok || r.pending) { toast(r.text || L(r.pending ? 'В очереди' : 'не вышло')); draw(); loadTiles(); return; }
-    powerExpect('on', clim);
+  var sendUnlock = unlock && canUse(unlock) ? sendWithDeadline('keyless_unlock') : Promise.resolve({ ok: true });
+  sendUnlock.then(function (u) {
+    u = u || {};
+    if (!same()) { delete started.power; return; }
+    if (u.cancelled) { delete started.power; draw(); return; }
+    if (!u.ok || u.pending) { delete started.power; toast(u.text || L('Замки не открылись')); draw(); loadTiles(); return; }
+    sendWithDeadline(cmd).then(function (r) {
+      delete started.power; r = r || {};
+      if (!same()) return;
+      if (r.cancelled) { draw(); return; }
+      if (!r.ok || r.pending) { toast(r.text || L(r.pending ? 'В очереди' : 'не вышло')); draw(); loadTiles(); return; }
+      powerExpect('on', clim);
+    });
   });
 }
 function powerOff() {
@@ -134,11 +143,11 @@ function powerOff() {
     if (powerClimate() && off && canUse(off)) {
       started.power = true; draw();
       sendWithDeadline('keyless_ac_off').then(function (r) {
-        r = r || {}; delete started.power;
-        if (!same()) return;
-        if (r.cancelled) { draw(); return; }
-        if (!r.ok || r.pending) { toast(r.text || L(r.pending ? 'В очереди' : 'не вышло')); draw(); loadTiles(); return; }
-        powerExpect('off', true);
+        r = r || {};
+        if (!same()) { delete started.power; return; }
+        if (r.cancelled) { delete started.power; draw(); return; }
+        if (!r.ok || r.pending) { delete started.power; toast(r.text || L(r.pending ? 'В очереди' : 'не вышло')); draw(); loadTiles(); return; }
+        closeDoorsAndLock(started, device);
       });
       return;
     }
@@ -150,13 +159,47 @@ function powerOff() {
     if (!same()) { delete started.power; return; }
     if (r.cancelled) return end(L('отменено'));
     if (!r.ok || r.pending) return end((r.text || L(r.pending ? 'В очереди' : 'Двигатель не выключен')) + ' · ' + L('замки не закрывались'));
-    var wait = function (text) { delete started.power; if (!same()) return; if (text) toast(text); powerExpect('off'); };
-    if ((D.car || {}).locked === true || !cm.keyless_lock) return wait('');
-    sendWithDeadline('keyless_lock').then(function (q) {
-      q = q || {};
-      wait(q.ok && !q.pending ? '' : L('Замки не закрыты') + (q.text ? ': ' + q.text : ''));
-    });
+    closeDoorsAndLock(started, device);
   });
+}
+function closeDoorsAndLock(started, device) {
+  var cm = cache.cmds || {}, c = D.car || {}, DOORN = ['Дверь водителя', 'Дверь пассажира', 'Задняя левая', 'Задняя правая'];
+  var same = function () { return started === busy && device === currentCar(); };
+  var end = function (text) { delete started.power; if (!same()) return; if (text) toast(text); powerExpect('off'); };
+  var openDoors = [];
+  SIDES.forEach(function (s) {
+    if (c.doors && c.doors[s] === true) {
+      var cmd = cm['electric_door_' + s + '_off'];
+      if (cmd && canUse(cmd)) openDoors.push({ side: s, cmd: cmd });
+      else openDoors.push({ side: s, noCmd: true });
+    }
+  });
+  var noCmd = openDoors.filter(function (d) { return d.noCmd; });
+  if (noCmd.length) {
+    var names = noCmd.map(function (d) { return L(DOORN[SIDES.indexOf(d.side)]); });
+    return end(L('Команда не выполнена. Закройте дверь') + ': ' + names.join(', '));
+  }
+  var closeNext = function () {
+    var d = openDoors.shift();
+    if (!d) {
+      var lock = cm.keyless_lock;
+      if (lock && canUse(lock)) {
+        sendWithDeadline('keyless_lock').then(function (q) {
+          q = q || {};
+          end(q.ok && !q.pending ? '' : L('Замки не закрыты') + (q.text ? ': ' + q.text : ''));
+        });
+      } else end('');
+      return;
+    }
+    sendWithDeadline(d.cmd).then(function (r) {
+      r = r || {};
+      if (!same()) { delete started.power; return; }
+      if (r.cancelled) { delete started.power; draw(); return; }
+      if (!r.ok || r.pending) return end((r.text || L('Дверь не закрылась')) + ' · ' + L(DOORN[SIDES.indexOf(d.side)]));
+      closeNext();
+    });
+  };
+  closeNext();
 }
 
 function sendWithDeadline(cmd,args){
@@ -363,6 +406,9 @@ function act(el, pointer) {
       if (r && r.ok) { cache.access = null; draw(); } else if (!r || !r.cancelled) toast((r && r.text) || L('не вышло'));
     }, function () { toast(L('не вышло')); });
     return;
+  }
+  if (d.c3group !== undefined) {
+    c3HomeBadges[d.c3group] = c3HomeBadges[d.c3group] === false ? true : false; sset('c3HomeBadges', c3HomeBadges); draw(); return;
   }
   if (d.ev !== undefined) {
     var ev = ((cache.notify || {}).all || [])[+d.ev]; if (!ev || !has(ev.id) || !Array.isArray(cache.notify.events) || loading.notifySave) return;

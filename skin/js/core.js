@@ -42,6 +42,8 @@ var tsel = Object.create(null);   // выбранная, но ещё не отп
 var cache = { tiles: null, cmds: null, stats: {}, access: null, notify: null, cars: null };
 var busy = Object.create(null), loading = {}, onlineState = null;
 var quick = sget('quick'); if (!Array.isArray(quick)) quick = null;
+var c3HomeBadges = sget('c3HomeBadges');
+if (!c3HomeBadges || typeof c3HomeBadges !== 'object') c3HomeBadges = { body: true, win: true, light: true, clim: true, cab: true };
 
 var currentCar = function () { return (D.car || {}).device; };
 var carOnline = function () { return onlineState === null ? (D.car || {}).online : onlineState; };
@@ -58,9 +60,10 @@ function factSigNow() { var c = D.car || {}; return JSON.stringify([c.locked, c.
 function capExplicitAbsent(x){return !!x&&(x.supported===false||x.present===false);}
 function capRegistry(){var raw=Array.isArray(cache.tiles)?cache.tiles:[],cm=cache.cmds||{},old=cache.capModel;if(old&&old.raw===cache.tiles&&old.cm===cache.cmds)return old;
   var commands=Object.create(null),out=[],nodes=Object.create(null),seen=Object.create(null);
+  var funcKey=function(t){var k=kind(t);if(k.acMain)return 'climate';if(k.lock)return 'lock';if(k.trunk)return 'trunk';if(k.window)return 'windows';return String(t.node||'');};
   Object.keys(cm).forEach(function(k){if(!capExplicitAbsent(cm[k])&&!raw.some(function(t){return t.cmd===k&&capExplicitAbsent(t);}))commands[k]=cm[k];});
-  raw.forEach(function(t){if(capExplicitAbsent(t)||capExplicitAbsent(cm[t.cmd]))return;out.push(t);seen[t.cmd]=true;if(t.node)nodes[t.node]=true;});
-  Object.keys(commands).forEach(function(k){var c=commands[k];if(k==='automation_run'||seen[k]||(c.node&&nodes[c.node]))return;var t=Object.assign({},c);t.state=c.state==null?null:c.state;t._capSource='commands';out.push(t);seen[k]=true;if(t.node)nodes[t.node]=true;});
+  raw.forEach(function(t){if(capExplicitAbsent(t)||capExplicitAbsent(cm[t.cmd]))return;var fk=funcKey(t);if(!fk||out.some(function(x){return funcKey(x)===fk;}))return;out.push(t);seen[t.cmd]=true;if(t.node)nodes[t.node]=true;});
+  Object.keys(commands).forEach(function(k){var c=commands[k];if(k==='automation_run'||seen[k]||(c.node&&nodes[c.node]))return;var fk=funcKey(c);if(!fk||out.some(function(x){return funcKey(x)===fk;}))return;var t=Object.assign({},c);t.state=c.state==null?null:c.state;t._capSource='commands';out.push(t);seen[k]=true;if(t.node)nodes[t.node]=true;});
   return cache.capModel={raw:cache.tiles,cm:cache.cmds,commands:commands,tiles:out};}
 function capMeta(cmd){var c=(cache.cmds||{})[cmd],t=(cache.tiles||[]).find(function(x){return x.cmd===cmd;});if(!c&&!t)return null;if(capExplicitAbsent(c)||capExplicitAbsent(t))return null;return Object.assign({},t||{},c||{});}
 function capLevelSpec(cmd){var c=capMeta(cmd),out=[],issue='',source='none';if(!c)return {values:[],source:source,issue:'not_published'};
