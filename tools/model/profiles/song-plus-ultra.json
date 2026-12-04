@@ -272,5 +272,6 @@
       "size": 512
     }
   },
-  "lampGlass": "^Lamp_Front"
+  "lampGlass": "^Lamp_Front",
+  "bodyGlassPart": "roof"
 }

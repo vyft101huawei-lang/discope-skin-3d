@@ -94,7 +94,9 @@ function matOf(name) { if (MATS[name]) return MATS[name]; unknown.add(name); ret
 const groups = new Map();
 N.forEach((n, i) => {
   if (n.mesh === undefined || world[i] === undefined) return;
-  const pv = pivOf(i), part = partOf(i, pv);
+  let pv = pivOf(i), part = partOf(i, pv);
+  // стекло, запечённое в кузов (панорамная крыша/заднее стекло), переносим в отдельную часть, чтобы скрывать в Климате
+  if (part === 'ext' && prof.bodyGlassPart) { for (const p of g.meshes[n.mesh].primitives) { const mm = matOf(g.materials[p.material].name); if (mm === 'Ext_Glass') { part = prof.bodyGlassPart; break; } } }
   const rel = pv === 0 ? world[i] : mul(inv(world[pivots[pv].node]), world[i]);
   const flip = det3(rel) < 0;
   for (const p of g.meshes[n.mesh].primitives) {
