@@ -342,7 +342,7 @@ var S3D = (function () {
     var off = st.roof > 0.5; ['body.roof', 'body.roofint'].forEach(function (k) { if (parts[k]) parts[k].visible = !off; });
     ['sun', 'shadeF', 'shadeR'].forEach(function (k) { if (piv[k]) piv[k].g.visible = !off; });   // в Климате прячем люк и шторки, иначе они закрывают салон
     if (CAR.hideGlassInCabin) {   // если в паспорте модели включено — в Климате прячем и стёкла, иначе они закрывают салон
-      ['body.ext', 'body.wsh', 'trunk.main'].forEach(function (k) { if (parts[k]) parts[k].children.forEach(function (m) { if (m.userData && m.userData.mat === 'Ext_Glass') m.visible = !off; }); });
+      if (parts['body.ext']) parts['body.ext'].children.forEach(function (m) { if (m.userData && m.userData.mat === 'Ext_Glass') m.visible = !off; });   // только панорамное стекло в кузове; лобовое и заднее не трогаем, иначе за сиденьями пустота
     }
     for (var i = 0; i < lampMats.length; i++) lampMats[i].emissiveIntensity = LAMPS.power * st.lights;
     if (focusKey) overlay(focusKey).mats.forEach(function (m) { m.uniforms.k.value = st.glow; });
