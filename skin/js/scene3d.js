@@ -8,7 +8,7 @@ var S3D = (function () {
   var W = 0, H = 0, raf = 0, last = 0, ready = false, dirty = true, fails = '';
   var view = { az: 0.74, el: 0.25 }, vel = { az: 0, el: 0 }, pad = { t: 0.06, b: 0.1, s: 0.05 };
   var st = { door_lf: 0, door_rf: 0, door_lb: 0, door_rb: 0, trunk: 0, hood: 0, capl: 0, capr: 0, roof: 0, lights: 0, win_lf: 0, win_rf: 0, win_lb: 0, win_rb: 0, glow: 0, air: 0 };
-  var userZoom = 1, driveOn = false, wheels = [];
+  var userZoom = 1, driveOn = false, wheels = [], roadTex = null, roadMesh = null;
   var tw = {}, subs = [], focusKey = null, focusT = 0;
   var info = { ok: false, gl: '', tris: 0, loadMs: 0, fps: 0, why: '', busy: false };
   var CAR = window.S3_CAR || {};                                   // паспорт модели: js/car-config.js
@@ -317,6 +317,18 @@ var S3D = (function () {
       g.add(m); carG.add(g); wheels.push(g);
     });
   }
+  function makeRoad() {                                               // дорога в 3D: полосы уходят вперёд и поворачиваются вместе с камерой
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    var g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 256, 0);
+    grd.addColorStop(0, '#30343e'); grd.addColorStop(.5, '#3f4450'); grd.addColorStop(1, '#30343e');
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = 'rgba(255,255,255,.035)'; for (var i = 0; i < 60; i++) g.fillRect((i * 71) % 256, (i * 37) % 128, 2, 2);
+    g.fillStyle = 'rgba(255,240,200,.8)'; g.fillRect(124, 4, 8, 58);
+    roadTex = new T.CanvasTexture(c); roadTex.colorSpace = T.SRGBColorSpace; roadTex.wrapS = T.ClampToEdgeWrapping; roadTex.wrapT = T.RepeatWrapping;
+    roadTex.repeat.set(1, 120); roadTex.anisotropy = 4;
+    roadMesh = new T.Mesh(new T.PlaneGeometry(24, 400), new T.MeshBasicMaterial({ map: roadTex }));
+    roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, -0.02, 0); roadMesh.renderOrder = -3; roadMesh.visible = false; scene.add(roadMesh);
+  }
   function apply() {
     ['door_lf', 'door_rf', 'door_lb', 'door_rb'].forEach(function (k) { if (!piv[k]) return; track(piv[k], st[k]); var w = parts[k + '.win']; if (w) w.position.y = OPEN.win * st['win_' + k.slice(5)]; });
     ['trunk', 'st_l1', 'st_l2', 'st_r1', 'st_r2'].forEach(function (k) { if (piv[k]) track(piv[k], st.trunk); });
@@ -353,7 +365,7 @@ var S3D = (function () {
     cy = (pb - pad.t) * th * d;                                    // сдвиг кадра под подписи сверху и снизу
     cam.position.copy(v4).addScaledVector(dir, d).addScaledVector(up, -cy);
     cam.up.copy(up); cam.lookAt(v1.copy(v4).addScaledVector(up, -cy));
-    cam.near = Math.max(0.3, d - 6); cam.far = d + 12; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+    cam.near = Math.max(0.3, d - 6); cam.far = d + 300; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   }
 
   // ---------- кадр
@@ -368,7 +380,8 @@ var S3D = (function () {
     }
     if (focusKey) { focusT += dt; if (focusT < 2.4) { st.glow = 0.62 + 0.38 * Math.cos(focusT * 5.2); active = true; dirty = true; } else if (st.glow !== 0.8) { st.glow = 0.8; dirty = true; } }
     var driveFrame = false;
-    if (driveOn && ready) { var wv = dt * 7.5; for (var wi = 0; wi < wheels.length; wi++) wheels[wi].rotation.x -= wv; driveFrame = true; dirty = true; }
+    if (driveOn && ready) { var wv = dt * 7.5; for (var wi = 0; wi < wheels.length; wi++) wheels[wi].rotation.x += wv;
+      if (roadTex) roadTex.offset.y -= dt * 0.85; driveFrame = true; dirty = true; }
     var amb = ambient(dt);
     var still = false;
     if (amb && !dirty && now - lastAmb > 30) { dirty = true; still = true; }   // ожившее окно климата рисуем не чаще 30 кадров в секунду; камера стоит — метки не трогаем
@@ -417,7 +430,7 @@ var S3D = (function () {
     info.gl = R.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL';
     scene = new T.Scene(); cam = new T.PerspectiveCamera(24, 1, 0.3, 60);
     var list, ta = performance.now(), tb, tc;
-    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeWheels(); info.wheels = wheels.length; makeFloor(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
+    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeWheels(); info.wheels = wheels.length; makeFloor(); makeRoad(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
     catch (e2) { info.why = String(e2 && e2.message || e2); if (done) done(false); return false; }
     bind(); resize();
     loadTextures(list, function () {
@@ -536,6 +549,6 @@ var S3D = (function () {
     onFrame: function (fn) { subs.push(fn); }, onDrag: function (fn) { user.onDrag = fn; }, onScale: function (fn) { user.onScale = fn; }, pad: function (t, b, s) { pad.t = t; pad.b = b; pad.s = s; kick(); },
     angles: function () { return { az: view.az, el: view.el }; }, kick: kick,
     scale: function (v) { if (v === undefined) return userZoom; userZoom = Math.max(0.55, Math.min(2.4, +v || 1)); kick(); return userZoom; },
-    drive: function (on) { driveOn = !!on; if (driveOn) kick(); }, air: airSet, spot: spot, anchor: anchor, frame: frame, box: function () { return BOX; }, zoom: zoom, zoomK: function () { return tw.zoom ? 2 : zm.k; }, size: function () { return [W, H]; }, center: function () { return [TARGET.x, TARGET.y, TARGET.z]; }
+    drive: function (on) { driveOn = !!on; if (roadMesh) roadMesh.visible = driveOn; if (driveOn) kick(); }, air: airSet, spot: spot, anchor: anchor, frame: frame, box: function () { return BOX; }, zoom: zoom, zoomK: function () { return tw.zoom ? 2 : zm.k; }, size: function () { return [W, H]; }, center: function () { return [TARGET.x, TARGET.y, TARGET.z]; }
   };
 })();

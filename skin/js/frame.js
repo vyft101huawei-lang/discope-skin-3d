@@ -156,6 +156,9 @@ function disabledReason(t) {
 }
 var DRIVE_CMD = 'driving_mode_on', DRIVE_N = ['Эко', 'Нормал', 'Спорт'];
 function levelsOf(cmd){var a=capLevelSpec(cmd).values;return a.length?a:null;}
+function lvHidden(cmd,j){var m=sget('lvhide');if(!m||typeof m!=='object')return false;var a=m[cmd];return Array.isArray(a)&&a.indexOf(j)>=0;}
+function lvVisibleCount(cmd){var lv=levelsOf(cmd)||[],n=0;lv.forEach(function(x,j){if(!lvHidden(cmd,j))n++;});return n;}
+function lvToggle(cmd,j){var lv=levelsOf(cmd)||[];if(!lv[j])return;var m=sget('lvhide');if(!m||typeof m!=='object')m={};var a=Array.isArray(m[cmd])?m[cmd].slice():[],i=a.indexOf(j);if(i>=0){if(lvVisibleCount(cmd)<=1){toast(L('Оставьте хотя бы один режим'));return;}a.splice(i,1);}else{a.push(j);a.sort();}m[cmd]=a;sset('lvhide',m);draw();}
 
 function tileHtml(t) {
   var k = kind(t), i = tiles().indexOf(t), ok = canUse(t), b = busy[keyOf(t)], on = isOn(t);
@@ -169,9 +172,10 @@ function actHtml(t) {
     (b ? '<i class="sp"></i>' : I(iconOf(t), 22)) + '<span class="n"><b>' + esc(nameOf(t)) + '</b><small>' + esc(ok ? stateWord(t) : disabledReason(t)) + '</small></span>' +
     '<em>' + verb(t) + '</em></button>';
   if (ok && capability(t)) h += '<p class="tiny">' + capability(t) + '</p>';
-  if (lv) h += '<div class="lvl' + (ok ? '' : ' off') + '" aria-label="' + L('Уровень') + '">' + lv.map(function (x, j) {
-    return '<button data-tile="' + i + '" data-level="' + j + '"' + (ok ? '' : ' aria-disabled="true"') + '>' + esc(x.n) + '</button>';
-  }).join('') + '</div>';
+  if (lv) { var shown = []; lv.forEach(function (x, j) { if (!lvHidden(t.cmd, j)) shown.push({ x: x, j: j }); });
+    if (shown.length) h += '<div class="lvl' + (ok ? '' : ' off') + '" aria-label="' + L('Уровень') + '">' + shown.map(function (q) {
+      return '<button data-tile="' + i + '" data-level="' + q.j + '"' + (ok ? '' : ' aria-disabled="true"') + '>' + esc(q.x.n) + '</button>';
+    }).join('') + '</div>'; }
   return h;
 }
 

@@ -23,6 +23,11 @@ if (!Array.isArray(scn) || !scn.length) scn = SCN0.map(function (s) { return { i
 scn = scn.filter(function (s) { return s && typeof s === 'object' && has(s.id); });
 var prep = sget('prep'); if (!Array.isArray(prep)) prep = null;
 var rows = +sget('rows'); if (!(rows >= 1 && rows <= 3)) rows = 2;
+var quickCols = +sget('quickCols'); if (!(quickCols >= 1 && quickCols <= 6)) quickCols = 3;
+var prepCols = +sget('prepCols'); if (!(prepCols >= 1 && prepCols <= 3)) prepCols = 2;
+var prepRows = +sget('prepRows'); if (!(prepRows >= 1 && prepRows <= 2)) prepRows = 1;
+function prepMax() { return prepCols * prepRows; }
+function quickMax() { return rows * quickCols; }
 var ctl = sget('ctl') || 'clim', tsub = 'list', running = null;
 var tariff = sget('tariff'); if (!tariff || typeof tariff !== 'object') tariff = { p: null, c: '' };
 function saveScn() { sset('scn', scn); }
@@ -49,7 +54,7 @@ function scnDesc(s) {
 }
 function prepList() {
   var l = (prep || []).map(scnBy).filter(Boolean);
-  return l.length ? l.slice(0, 2) : scn.slice(0, 2);
+  return l.length ? l.slice(0, prepMax()) : scn.slice(0, prepMax());
 }
 function sbxHtml(s) {
   var off = carOnline() === false;

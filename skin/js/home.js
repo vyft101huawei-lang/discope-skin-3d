@@ -114,14 +114,14 @@ function screenCar() {
   h = h.slice(0, carStart) + carPagerHtml(h.slice(carStart));
 
   // подготовка — свои сценарии
-  h += '<div class="sec"><span>' + L('Подготовка') + '</span><button data-prepedit="1">' + L('Выбрать карточки') + '</button></div><div class="start">' + prepList().map(sbxHtml).join('') + '</div>';
+  h += '<div class="sec"><span>' + L('Подготовка') + '</span><button data-prepedit="1">' + L('Выбрать карточки') + '</button></div><div class="start" style="grid-template-columns:repeat(' + prepCols + ',minmax(0,1fr))">' + prepList().map(sbxHtml).join('') + '</div>';
 
   // быстрые действия
   h += '<div class="sec"><span>' + L('Быстрые действия') + '</span>' + (tiles().length ? '<button data-quickedit="1">' + I('sliders', 16) + L('Настроить') + '</button>' : '') + '</div>';
   if (!cache.tiles) h += '<p class="hint">' + L('Загрузка…') + '</p>';
   else {
     var q = quickList();
-    h += q.length ? '<div class="q">' + q.map(tileHtml).join('') + '</div>' : '<p class="hint">' + L('Кнопок нет') + '</p>';
+    h += q.length ? '<div class="q" style="grid-template-columns:repeat(' + quickCols + ',minmax(0,1fr))">' + q.map(tileHtml).join('') + '</div>' : '<p class="hint">' + L('Кнопок нет') + '</p>';
   }
 
   // где стоит
@@ -131,8 +131,8 @@ function screenCar() {
   return h;
 }
 function quickList() {
-  return quickSelection().slice(0, rows * 3);
+  return quickSelection().slice(0, quickMax());
 }
-function quickSelection() { return quick === null ? tiles().slice(0, rows * 3) : quick.map(tileBy).filter(Boolean); }
+function quickSelection() { return quick === null ? tiles().slice(0, quickMax()) : quick.map(tileBy).filter(Boolean); }
 
 

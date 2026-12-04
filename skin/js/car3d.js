@@ -109,7 +109,8 @@ function car3dBadgeList(mode, groups) {
 // подсказка под машиной вместо легенды цветов
 function car3dHint(mode) {
   if (C3.failed || typeof S3D === 'undefined') return '';
-  return '<div class="legend c3-hint"><span>' + L('Касание детали — действия') + ' · ' + L('двойное — запуск') + '</span><span>' + L(mode === 'clim' ? 'Двойное касание мимо деталей — назад' : 'Двойное касание кузова — салон') + '</span></div>';
+  var hint = '<div class="legend c3-hint"><span>' + L('Касание детали — действия') + ' · ' + L('двойное — запуск') + '</span><span>' + L(mode === 'clim' ? 'Двойное касание мимо деталей — назад' : 'Двойное касание кузова — салон') + '</span></div>';
+  return '<div class="c3-foot">' + (mode === 'home' ? (C3.powerHtml || '') : '') + hint + '</div>';
 }
 
 // ---------- карточка: холст с машиной, значки только у того, чего на кузове не видно (шторки, свет салона)
@@ -151,12 +152,13 @@ function carSvg(mode) {
     if (pst) { var plab = L(pst === 'on' ? (powerStopUsable() || !powerClimate() ? 'Машина включена. Нажмите, чтобы выключить двигатель и закрыть замки' : 'Климат включён. Нажмите, чтобы выключить') : pst === 'off' ? (pcmd === 'keyless_start_engine' ? 'Машина выключена. Нажмите, чтобы завести' : 'Машина выключена. Нажмите, чтобы включить климат') : 'Состояние машины неизвестно');
       power = '<button class="auto-power pw-' + pst + (pbusy ? ' busy' : '') + '" data-power="' + pst + '" aria-label="' + esc(plab) + '" title="' + esc(plab) + '"' + (pst === 'unknown' ? ' aria-disabled="true"' : '') + '>' + (pbusy ? '<i class="sp"></i>' : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 5.8a8.5 8.5 0 1 0 11.4 0"/></svg>') + '</button>'; }
   }
+  if (m === 'home') C3.powerHtml = power;
   var unl = (m === 'home' || m === 'body') && lockedNow() === false;
   var reset = m === 'battery' ? '' : '<button class="c3-reset" data-c3reset="1" aria-label="' + esc(L('Вернуть вид')) + '" title="' + esc(L('Вернуть вид')) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>';
-  var scene = (m === 'home' && c3DriveNow()) ? '<div class="c3-scene" aria-hidden="true"><i class="sky"></i><i class="sun"></i><i class="dune a"></i><i class="dune b"></i><i class="road"></i><i class="lane"></i></div>' : '';
+  var scene = (m === 'home' && c3DriveNow()) ? '<div class="c3-scene" aria-hidden="true"><i class="sky"></i><i class="sun"></i><i class="earth"></i></div>' : '';
   return '<div class="car-wrap c3' + (carOnline() === false ? ' pale' : '') + (unl ? ' c3-unl' : '') + (C3.ok ? '' : ' c3-wait') + (car3dOff(m) ? ' c3-moved' : '') + (scene ? ' c3-drive' : '') + '" data-c3="' + m + '">' + scene +
     '<div class="c3-slot"><div class="c3-load"><i class="sp"></i><span>' + esc(L('Загрузка…')) + '</span></div></div>' +
-    '<svg class="car3d" viewBox="' + (m === 'light' ? '-12 8 384 340' : '-12 -16 384 360') + '" width="100%" role="group" aria-label="' + L('Машина') + '">' + o + '</svg>' + power + reset + '</div>';
+    '<svg class="car3d" viewBox="' + (m === 'light' ? '-12 8 384 340' : '-12 -16 384 360') + '" width="100%" role="group" aria-label="' + L('Машина') + '">' + o + '</svg>' + reset + '</div>';
 }
 
 // ---------- холст: убрать перед перерисовкой, поставить в карточку после
