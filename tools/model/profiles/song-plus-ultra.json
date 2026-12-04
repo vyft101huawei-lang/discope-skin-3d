@@ -71,19 +71,11 @@
       "wheelf"
     ],
     [
-      "^Brake_F",
-      "wheelf"
-    ],
-    [
       "^Tire_R",
       "wheel"
     ],
     [
       "^Rim_R",
-      "wheel"
-    ],
-    [
-      "^Brake_R",
       "wheel"
     ],
     [
