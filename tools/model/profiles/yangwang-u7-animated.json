@@ -1,0 +1,90 @@
+{
+  "id": "yangwang-u7-animated",
+  "title": "BYD YangWang U7",
+  "author": "GARAGISTA",
+  "license": "CC BY 4.0",
+  "source": "Sketchfab",
+  "credit": "BYD YangWang U7 by GARAGISTA, CC-BY-4.0",
+  "headerModel": "BYD YangWang U7 (animated) · 3D-модель машины. Собрано инструментом из model-src/yangwang-u7-animated.",
+  "headerTextures": "BYD YangWang U7 (animated) · текстуры модели. Собрано инструментом из model-src/yangwang-u7-animated/textures.",
+  "src": "../../../model-src/yangwang-u7-animated",
+  "gltf": "scene.gltf",
+
+  "fix": { "scale": 100, "turnY": 0, "move": [0, 0, 0] },
+
+  "pivots": {
+    "DOOR_FL_PIVOT": "door_lf",
+    "DOOR_FR_PIVOT": "door_rf",
+    "DOOR_RL_PIVOT": "door_lb",
+    "DOOR_RR_PIVOT": "door_rb",
+    "TRUNK_PIVOT": "trunk"
+  },
+  "hinges": {},
+
+  "bodyParts": [
+    ["^b:SM_Hood", "hood"],
+    ["^b:SM_FrontKit.*Lights1", "lampf"],
+    ["^b:SM_Interior", "int"],
+    ["^b:ANC_SteeringWheel", "int"],
+    ["^b:SM_(Hub|Disk|Brake)_", "wheel"],
+    ["_tire", "wheel"]
+  ],
+  "doorGlass": "(MAT_Glass1|_b:gl_0|__window_)",
+  "tailLamp": "^b:SM_RearKit.*Lights1",
+
+  "materials": {
+    "M_ExtCarShadow": "ExtCarShadow",
+    "bMAT_BYD_YangWang_U7_Carpaint1": "Ext_Paint",
+    "bMAT_CarPaint2_002": "Ext_Paint",
+    "bMAT_Lights1": "Ext_Image",
+    "bMAT_Glass1": "Ext_Glass",
+    "material": "Ext_ChromePlastic",
+    "bMAT_Details_MAT1": "Ext_ChromePlastic",
+    "bMAT_Details_EXT1": "Ext_ChromePlastic",
+    "bMAT_Details_Chassis_0001_002": "Ext_ChromePlastic",
+    "bMAT_Alpha_02": "Ext_ChromePlastic",
+    "bMAT_Tire_Brake1": "Ext_Wheel",
+    "bMAT_Tire_Disk1": "Ext_Wheel",
+    "bMAT_Tire_Hub1": "Ext_Wheel",
+    "tire": "Ext_Wheel",
+    "bMAT_U7_2024_Carbon1": "Int_ChromePlastic",
+    "bMAT_Details_INT1": "Int_ChromePlastic",
+    "bMAT_Details_Add_02": "Int_ChromePlastic"
+  },
+
+  "simplify": {
+    "Ext_Paint": [1, 0],
+    "Ext_ChromePlastic": [1, 0],
+    "Ext_Image": [1, 0],
+    "Ext_Glass": [1, 0],
+    "Ext_Plate": [1, 0],
+    "Ext_Wheel": [1, 0],
+    "ExtCarShadow": [1, 0],
+    "Int_Paint": [1, 0],
+    "Int_ChromePlastic": [1, 0],
+    "Int_Leather": [1, 0],
+    "Int_Leather02": [1, 0],
+    "Int_Cloth": [1, 0],
+    "Int_Image": [1, 0]
+  },
+  "uvSets": { "Ext_ChromePlastic": 3, "Int_ChromePlastic": 3 },
+
+  "textures": {
+    "shadow":  { "file": "textures/M_ExtCarShadow_baseColor.png",              "size": 128,  "format": "png" },
+    "extPl":   { "file": "textures/bMAT_Details_EXT1_baseColor.png",           "size": 1024, "format": "png", "colors": 256 },
+    "extPlO":  { "file": "textures/bMAT_Details_EXT1_metallicRoughness.png",   "size": 1024, "format": "webp", "quality": 84 },
+    "glass":   { "color": "#1a1a1a", "size": 256 },
+    "extImg":  { "file": "textures/bMAT_Lights1_baseColor.png",                "size": 1024, "format": "webp", "quality": 84 },
+    "paintO":  { "color": "#ffffff", "size": 1024 },
+    "wheel":   { "file": "textures/bMAT_Tire_Disk1_baseColor.png",             "size": 256,  "format": "webp", "quality": 88 },
+    "intPl":   { "file": "textures/bMAT_Details_INT1_baseColor.png",           "size": 1024, "format": "png", "colors": 256 },
+    "intPlO":  { "file": "textures/bMAT_Details_INT1_metallicRoughness.png",   "size": 768,  "format": "webp", "quality": 80 },
+    "cloth":   { "color": "#3a3a3a", "size": 512 },
+    "clothO":  { "color": "#ffffff", "size": 512 },
+    "intImg":  { "color": "#ffffff", "size": 1024 },
+    "lea2":    { "color": "#30343a", "size": 256 },
+    "lea":     { "color": "#3a3a3a", "size": 1024 },
+    "leaO":    { "color": "#ffffff", "size": 768 },
+    "ipaintO": { "color": "#ffffff", "size": 512 }
+  }
+}

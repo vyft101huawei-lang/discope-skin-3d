@@ -21,13 +21,19 @@ npm install
 | `node inspect.mjs ../../model-src/denza-z9gt/scene.gltf 4` | печатает узлы, материалы, анимации, габариты исходной модели | текст на экране |
 | `node export.mjs [профиль] [плотность] [куда]` | собирает сетку по профилю; плотность 1 — как в профиле, 0.7 — на 30 % легче | `out/model.js` |
 | `node textures.mjs [профиль] [куда]` | уменьшает и сжимает 16 текстур | `out/model-tex.js` |
+| `sh build-car.sh <имя> [--pack]` (из корня репозитория) | собирает сетку и текстуры, кладёт их и паспорт `profiles/<имя>.car-config.js` в `skin/js/`, проверяет пакет; `--pack` — собрать zip | `skin/js/`, `dist/` |
 | `sh build-lib.sh` | пересобирает библиотеку three.js из частей по списку `lib3d-entry.mjs` | `out/lib3d.js` |
 
-Профиль по умолчанию — `profiles/denza-z9gt.json`. Папка `out/` в репозиторий не входит: готовые файлы после
-проверки копируются в `skin/js/` вручную.
+Профиль по умолчанию — `profiles/denza-z9gt.json`. Папка `out/` в репозиторий не входит. Одна команда собирает
+модель и кладёт файлы в скин:
 
 ```sh
-node export.mjs && node textures.mjs
+cd ../.. && sh tools/model/build-car.sh denza-z9gt
+```
+
+Вручную то же самое:
+
+```sh
 cp out/model.js out/model-tex.js ../../skin/js/
 cd ../.. && python3 tools/pack.py --check
 ```
@@ -40,6 +46,7 @@ cd ../.. && python3 tools/pack.py --check
 | `export.mjs` | чтение glTF, поправка осей, раскладка узлов по осям и частям, упрощение сетки, сжатие координат, запись `model.js` |
 | `textures.mjs` | сжатие текстур в png и webp, запись `model-tex.js` |
 | `profiles/<имя>.json` | профиль модели: всё, что отличает одну исходную модель от другой |
+| `profiles/<имя>.car-config.js` | паспорт модели: подставляется в `skin/js/car-config.js` при сборке |
 | `lib/safe.mjs` | разрезает строки данных там, где случайно встретилось запретное слово (правило пакета) |
 | `build-lib.sh`, `lib3d-entry.mjs` | сборка `skin/js/lib3d.js` |
 | `package.json`, `package-lock.json` | список и точные версии нужных пакетов: three, meshoptimizer, sharp, esbuild |

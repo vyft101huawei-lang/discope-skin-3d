@@ -154,7 +154,14 @@ def main():
     if '--check' in sys.argv:
         return
     os.makedirs(DIST, exist_ok=True)
-    out = os.path.join(DIST, 'discope-skin-3d-%s.zip' % skin['version'])
+    # Правило имени: «версия скина»-«наименование авто».zip (необязательный --name; без него — discope-skin-3d-<версия>.zip)
+    nm = ''
+    if '--name' in sys.argv:
+        nm = sys.argv[sys.argv.index('--name') + 1].strip()
+    if nm:
+        out = os.path.join(DIST, '%s-%s.zip' % (skin['version'], nm))
+    else:
+        out = os.path.join(DIST, 'discope-skin-3d-%s.zip' % skin['version'])
     if os.path.exists(out):
         os.remove(out)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:

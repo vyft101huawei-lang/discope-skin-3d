@@ -223,6 +223,14 @@ function car3dGhost(slot) {                                    // соседня
 function car3dGhosts() {                                       // все карточки, где сейчас нет живого холста, получают снимок
   [].forEach.call(document.querySelectorAll('#screen .c3-slot'), function (s) { if (!C3.cv || C3.cv.parentNode !== s) car3dGhost(s); });
 }
+// ---------- цвет кузова: палитра из паспорта (palette), выбранный цвет хранится на модель
+function paintKey() { return 'paint_' + (C3_CAR.id || 'car'); }
+function paintColor() { var v = sget(paintKey()); return typeof v === 'number' ? v : C3_CAR.paint; }
+function paintSet(hex) {
+  if (typeof C3_CAR.paint === 'undefined') return;
+  sset(paintKey(), hex === C3_CAR.paint ? null : hex);
+  if (C3.ok) S3D.paint(hex);
+}
 function car3dStart() {
   C3.started = true;
   var keep = function (v, d) { return v && isNum(v.az) && isNum(v.el) ? { az: v.az, el: Math.max(0.03, Math.min(1.5708, v.el)) } : { az: d.az, el: d.el }; };
@@ -232,6 +240,7 @@ function car3dStart() {
     var ret = S3D.init(C3.cv, function (ok) {
       if (done) return; if (!ok) return fail();
       done = true; C3.ok = true;
+      S3D.paint(paintColor());                                     // цвет кузова из настроек
       Object.keys(C3_AT).forEach(function (k) { S3D.anchor('c3_' + k, [C3_AT[k]]); });
       Object.keys(C3_AT2).forEach(function (k) { S3D.anchor('c3_' + k, C3_AT2[k]); });
       S3D.onFrame(car3dPlace);

@@ -204,6 +204,16 @@ function driveHtml() {
     '<p class="tiny" style="margin:8px 0 0">' + esc(b ? L('Отправляем…') : ok ? L('Какой режим включён сейчас, машина не сообщает') : disabledReason(c)) + '</p></section>';
 }
 
+function paintHtml(){                                          // палитра цвета кузова: только экран, на машину не влияет
+  if(C3.failed||typeof S3_CAR==='undefined'||typeof S3_CAR.paint==='undefined')return '';
+  var pal=Array.isArray(S3_CAR.palette)&&S3_CAR.palette.length?S3_CAR.palette:[S3_CAR.paint];
+  if(pal.indexOf(S3_CAR.paint)<0)pal=[S3_CAR.paint].concat(pal);
+  var cur=paintColor();
+  var row=pal.map(function(x){var css='#'+('00000'+x.toString(16)).slice(-6);
+    return '<button data-paint="'+x+'" class="psw'+(cur===x?' on':'')+'" style="background:'+css+'" aria-label="'+css+'"></button>';}).join('');
+  return '<div class="sec"><span>'+L('Цвет кузова')+'</span></div><section class="card"><div class="prow">'+row+'</div><p class="tiny" style="margin:8px 0 0">'+L('Цвет меняется только на схеме: краску настоящей машины он не перекрашивает')+'</p></section>';
+}
+
 function screenControls(){if(!Array.isArray(cache.tiles)){loadTiles();return capNotice();}var c=D.car||{},by={};tiles().forEach(function(t){var g=cat(t);if(g==='drive')g='body';(by[g]=by[g]||[]).push(t);});
   var ids=capCategoryIds(),primary=[['clim','Климат','clim'],['body','Кузов','door'],['win','Окна и люк','win'],['light','Свет','light']].filter(function(x){return ids.indexOf(x[0])>=0;});CTL_SWIPE=primary.map(function(x){return x[0];});var extra=[];
   if(tiles().some(function(t){return t.needs==='key';}))extra.push(['keyless','Кейлес','key']);if(catalogCommands().length)extra.push(['catalog','Все команды','sliders']);if(ids.indexOf('other')>=0)extra.push(['other','Прочее','sliders']);
@@ -214,6 +224,7 @@ function screenControls(){if(!Array.isArray(cache.tiles)){loadTiles();return cap
   if(ctl==='catalog')return h+'<div class="sec"><span>'+L('Все команды')+'</span></div><section class="card">'+catalogCommands().map(commandHtml).join('')+'</section><button class="btn" data-cap-report="1">'+L('Возможности машины')+'</button>'+more;
   if(ctl==='keyless')return h+'<section class="card"><h3>'+L('Кейлес')+'</h3><p class="hint">'+esc(keylessState(c))+'</p>'+grid(tiles().filter(function(t){return t.needs==='key';}))+'</section>'+more;
   var at=h.length;if(ctl!=='other')h+='<section class="card" style="padding-top:4px;padding-bottom:4px">'+carSvg(ctl)+car3dHint(ctl)+'</section>';
+  if(ctl==='body')h+=paintHtml();
   if(ctl==='clim'){if(isNum(c.ac_set_temp)||isNum(c.cabin_temp))h+=setTempHtml();if(['ac_temp_main_set','ac_temp_deputy_set'].some(function(cmd){var sp=tempSpec(cmd);return sp&&sp.ok;}))h+='<button class="row" data-zone="climate">'+I('clim',20)+'<span class="k">'+L('Задать температуру')+'</span>'+I('chev',16)+'</button>';
     if(capHasAroma())h+='<button class="row aroma-link" data-details="aroma">'+I('sliders',20)+'<span class="k">'+L('Аромат')+'</span><span class="v">'+esc(aromaSummary())+'</span>'+I('chev',16)+'</button>';
     var seats=list.filter(function(t){return kind(t).seat;}).sort(function(a,b){return seatOrder(a)-seatOrder(b);}),rest=list.filter(function(t){return !kind(t).seat;});if(seats.length)h+='<div class="sec"><span>'+L('Сиденья')+'</span></div>'+seatGroupsHtml(seats);if(rest.length)h+='<div class="sec"><span>'+L('Режимы климата и обогревы')+'</span></div>'+grid(rest);

@@ -261,6 +261,7 @@ function act(el, pointer) {
   if (d.lang !== undefined) { langPref = d.lang === 'ru' || d.lang === 'uk' || d.lang === 'en' ? d.lang : ''; sset('lang', langPref); draw(); return; }
   if (d.massage !== undefined) { sheet = { t: 'massage', pos: +d.massage }; draw(); return; }
   if (d.theme !== undefined) { themePref = d.theme === 'light' || d.theme === 'dark' ? d.theme : ''; sset('theme', themePref); draw(); return; }
+  if (d.paint !== undefined) { paintSet(+d.paint); draw(); return; }
   if (d.power) {
     var pwc = powerStartCmd();
     if (powerBusy()) { toast(L('Ждём ответ машины')); return; }
