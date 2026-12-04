@@ -1,0 +1,263 @@
+{
+  "id": "song-plus-2022-ultra",
+  "title": "BYD Song Plus EV 2022",
+  "author": "Ddiaz Design",
+  "license": "CC-BY-NC-SA-4.0",
+  "source": "Sketchfab",
+  "credit": "BYD Song Plus EV 2022 by Ddiaz Design, CC BY-NC-SA 4.0",
+  "headerModel": "BYD Song Plus EV 2022 · 3D-модель машины. Собрано инструментом из model-src/song-plus-2022-ultra.",
+  "headerTextures": "BYD Song Plus EV 2022 · текстуры модели. Собрано инструментом из model-src/song-plus-2022-ultra/textures.",
+  "src": "../../../model-src/song-plus-2022-ultra",
+  "gltf": "scene.gltf",
+  "fix": {
+    "scale": 1,
+    "turnY": 0,
+    "move": [
+      0,
+      0,
+      0
+    ]
+  },
+  "pivots": {
+    "Door_LF": "door_lf",
+    "Door_RF": "door_rf",
+    "Door_LB": "door_lb",
+    "Door_RB": "door_rb",
+    "Trunk_Body": "trunk",
+    "Sunroof_Panel": "sun",
+    "Shade_F": "shadeF",
+    "Shade_R": "shadeR"
+  },
+  "hinges": {},
+  "bodyParts": [
+    [
+      "^Roof_Panel",
+      "roof"
+    ],
+    [
+      "^Roof_Trim",
+      "roof"
+    ],
+    [
+      "^Roof_Glass",
+      "roof"
+    ],
+    [
+      "^Roof_Headliner",
+      "roofint"
+    ],
+    [
+      "^ChargePort_L",
+      "capl"
+    ],
+    [
+      "^ChargePort_R",
+      "capr"
+    ],
+    [
+      "^Wheel_Front",
+      "wheelf"
+    ],
+    [
+      "^Wheel_Rear",
+      "wheel"
+    ],
+    [
+      "^Tire_F",
+      "wheelf"
+    ],
+    [
+      "^Rim_F",
+      "wheelf"
+    ],
+    [
+      "^Tire_R",
+      "wheel"
+    ],
+    [
+      "^Rim_R",
+      "wheel"
+    ],
+    [
+      "^Lamp_Front",
+      "lampf"
+    ],
+    [
+      "^Lamp_Rear",
+      "lampr"
+    ],
+    [
+      "^Interior",
+      "int"
+    ],
+    [
+      "^Windshield",
+      "wsh"
+    ],
+    [
+      "^Body",
+      "ext"
+    ]
+  ],
+  "doorGlass": "^Door_.._Glass",
+  "tailLamp": "^(mk_(Glass_red|Lights_Red)|Lamp_Rear)",
+  "materials": {
+    "M_ExtCarShadow": "ExtCarShadow",
+    "CarPaint": "Ext_Paint",
+    "glass": "Ext_Glass",
+    "chrome_1": "Ext_ChromePlastic",
+    "alum": "Ext_ChromePlastic",
+    "Black_Ext": "Ext_Plate",
+    "B_Plas": "Ext_Plate",
+    "red_glass": "Ext_Image",
+    "Light_ON": "Ext_Image",
+    "mk_Led": "Ext_Image",
+    "Whilte_Emiss": "Ext_Image",
+    "NCF_Light": "Ext_Image",
+    "tire": "Ext_Wheel",
+    "Metal": "Ext_Wheel",
+    "Leather_Black": "Int_Leather",
+    "Leather_Int_1": "Int_Leather",
+    "Leather_Normal": "Int_Leather02",
+    "Carpet": "Int_Cloth",
+    "Tela_roof": "Int_Cloth",
+    "door_detail": "Int_ChromePlastic",
+    "material": "Int_ChromePlastic",
+    "Black_S": "Int_ChromePlastic",
+    "Black_R": "Int_ChromePlastic",
+    "mk_Plastic_Skin_Black": "Int_ChromePlastic",
+    "Interior_1": "Int_Image",
+    "dashboard": "Int_Image",
+    "Int_Map": "Int_Image",
+    "Light_B_Int": "Int_Image",
+    "Red_Diam_N": "Int_Image"
+  },
+  "simplify": {
+    "Ext_Paint": [
+      0.6,
+      0.002
+    ],
+    "Ext_ChromePlastic": [
+      0.3,
+      0.005
+    ],
+    "Ext_Image": [
+      0.7,
+      0.001
+    ],
+    "Ext_Glass": [
+      0.8,
+      0.001
+    ],
+    "Ext_Plate": [
+      0.4,
+      0.004
+    ],
+    "Ext_Wheel": [
+      0.45,
+      0.002
+    ],
+    "ExtCarShadow": [
+      1,
+      0
+    ],
+    "Int_Paint": [
+      0.3,
+      0.006
+    ],
+    "Int_ChromePlastic": [
+      0.2,
+      0.008
+    ],
+    "Int_Leather": [
+      0.2,
+      0.008
+    ],
+    "Int_Leather02": [
+      0.2,
+      0.008
+    ],
+    "Int_Cloth": [
+      0.25,
+      0.008
+    ],
+    "Int_Image": [
+      0.4,
+      0.005
+    ]
+  },
+  "uvSets": {},
+  "textures": {
+    "shadow": {
+      "color": "#ffffff",
+      "size": 128
+    },
+    "extPl": {
+      "file": "textures/chrome_1_baseColor.png",
+      "size": 1024,
+      "format": "png",
+      "colors": 256
+    },
+    "extPlO": {
+      "color": "#808080",
+      "size": 1024
+    },
+    "glass": {
+      "color": "#1a1a1a",
+      "size": 256
+    },
+    "extImg": {
+      "color": "#ffffff",
+      "size": 1024
+    },
+    "paintO": {
+      "color": "#ffffff",
+      "size": 1024
+    },
+    "wheel": {
+      "color": "#1a1a1a",
+      "size": 256
+    },
+    "intPl": {
+      "file": "textures/Interior_1_baseColor.png",
+      "size": 1024,
+      "format": "png",
+      "colors": 256
+    },
+    "intPlO": {
+      "color": "#808080",
+      "size": 768
+    },
+    "cloth": {
+      "color": "#3a3a3a",
+      "size": 512
+    },
+    "clothO": {
+      "color": "#ffffff",
+      "size": 512
+    },
+    "intImg": {
+      "file": "textures/dashboard_baseColor.png",
+      "size": 1024,
+      "format": "webp",
+      "quality": 82
+    },
+    "lea2": {
+      "color": "#30343a",
+      "size": 256
+    },
+    "lea": {
+      "color": "#23272e",
+      "size": 1024
+    },
+    "leaO": {
+      "color": "#ffffff",
+      "size": 768
+    },
+    "ipaintO": {
+      "color": "#ffffff",
+      "size": 512
+    }
+  },
+  "lampGlass": "^Lamp_Front"
+}
