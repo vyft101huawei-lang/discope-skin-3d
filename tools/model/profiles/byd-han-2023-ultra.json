@@ -1,0 +1,292 @@
+{
+  "id": "byd-han-2023-ultra",
+  "title": "BYD Han EV 2023",
+  "author": "Ddiaz Design; DiScope preparation by Kimi",
+  "license": "CC-BY-NC-SA-4.0",
+  "source": "https://sketchfab.com/3d-models/2022-byd-han-ev-facelift-98b9fdf30fc742f39b8600f2cd3f4b49",
+  "credit": "BYD Han EV 2023, based on 2022 BYD Han EV (facelift) by Ddiaz Design, CC BY-NC-SA 4.0; DiScope preparation by Kimi",
+  "headerModel": "BYD Han EV 2023 · 3D-модель машины. Собрано инструментом из model-src/byd-han-2023-ultra.",
+  "headerTextures": "BYD Han EV 2023 · текстуры модели. Собрано инструментом из model-src/byd-han-2023-ultra/textures.",
+  "src": "../../../model-src/byd-han-2023-ultra",
+  "gltf": "scene.gltf",
+  "fix": {
+    "scale": 1,
+    "turnY": 0,
+    "move": [
+      0,
+      0,
+      0
+    ]
+  },
+  "pivots": {
+    "Door_LF": "door_lf",
+    "Door_RF": "door_rf",
+    "Door_LB": "door_lb",
+    "Door_RB": "door_rb",
+    "Trunk_Body": "trunk",
+    "Sunroof_Panel": "sun",
+    "Shade_F": "shadeF",
+    "Shade_R": "shadeR"
+  },
+  "hinges": {},
+  "bodyParts": [
+    [
+      "^CarShadow",
+      "shadow"
+    ],
+    [
+      "^HOOD_PIVOT",
+      "hood"
+    ],
+    [
+      "^ChargePort_L",
+      "capl"
+    ],
+    [
+      "^ChargePort_R",
+      "capr"
+    ],
+    [
+      "^Windshield",
+      "wsh"
+    ],
+    [
+      "^Roof_Panel",
+      "roof"
+    ],
+    [
+      "^Roof_Trim",
+      "roof"
+    ],
+    [
+      "^Roof_Glass",
+      "roof"
+    ],
+    [
+      "^Roof_Headliner",
+      "roofint"
+    ],
+    [
+      "^Lamp_Front",
+      "lampf"
+    ],
+    [
+      "^Lamp_Rear",
+      "lampr"
+    ],
+    [
+      "^Wheel_Front",
+      "wheelf"
+    ],
+    [
+      "^Wheel_Rear",
+      "wheel"
+    ],
+    [
+      "^Tire_F",
+      "wheelf"
+    ],
+    [
+      "^Rim_F",
+      "wheelf"
+    ],
+    [
+      "^Tire_R",
+      "wheel"
+    ],
+    [
+      "^Rim_R",
+      "wheel"
+    ],
+    [
+      "^Interior",
+      "int"
+    ],
+    [
+      "^Body",
+      "ext"
+    ]
+  ],
+  "doorGlass": "^WINDOW_",
+  "tailLamp": "^Lamp_Rear",
+  "materials": {
+    "CarPaint": "Ext_Paint",
+    "Plastic_MapB": "Ext_ChromePlastic",
+    "red_glass": "Ext_Image",
+    "glass": "Ext_Glass",
+    "Map_C": "Ext_Image",
+    "glas_surr": "Ext_ChromePlastic",
+    "Chrome": "Ext_ChromePlastic",
+    "Chrome_Mat": "Ext_ChromePlastic",
+    "chrome_2": "Ext_ChromePlastic",
+    "rubber1": "Ext_ChromePlastic",
+    "under": "Ext_ChromePlastic",
+    "Blask_Light": "Ext_Image",
+    "Blue_Light": "Ext_Image",
+    "glass_light": "Ext_Image",
+    "chrome_light": "Ext_ChromePlastic",
+    "interior1": "Int_ChromePlastic",
+    "mirrors": "Ext_ChromePlastic",
+    "dark_glass": "Ext_Glass",
+    "rim_alpha": "Ext_Wheel",
+    "rim_badge": "Ext_Wheel",
+    "black_rim": "Ext_Wheel",
+    "breaks": "Ext_Wheel",
+    "rim_Chrome": "Ext_Wheel",
+    "tyre1": "Ext_Wheel",
+    "M_ExtCarShadow": "ExtCarShadow",
+    "alpha1": "Ext_Image",
+    "rearLight_Plast": "Ext_Image",
+    "emiss_light": "Ext_Image",
+    "Ch_Rearlight": "Ext_Image"
+  },
+  "simplify": {
+    "Ext_Paint": [
+      1,
+      0
+    ],
+    "Ext_ChromePlastic": [
+      1,
+      0
+    ],
+    "Ext_Glass": [
+      1,
+      0
+    ],
+    "Ext_Image": [
+      1,
+      0
+    ],
+    "Ext_Plate": [
+      1,
+      0
+    ],
+    "Ext_Wheel": [
+      1,
+      0
+    ],
+    "ExtCarShadow": [
+      1,
+      0
+    ],
+    "Int_Paint": [
+      1,
+      0
+    ],
+    "Int_ChromePlastic": [
+      1,
+      0
+    ],
+    "Int_Leather": [
+      1,
+      0
+    ],
+    "Int_Leather02": [
+      1,
+      0
+    ],
+    "Int_Cloth": [
+      1,
+      0
+    ],
+    "Int_Image": [
+      1,
+      0
+    ]
+  },
+  "uvSets": {
+    "Ext_Paint": 1,
+    "Ext_ChromePlastic": 1,
+    "Ext_Glass": 1,
+    "Ext_Image": 1,
+    "Ext_Plate": 1,
+    "Ext_Wheel": 1,
+    "ExtCarShadow": 1,
+    "Int_Paint": 1,
+    "Int_ChromePlastic": 1,
+    "Int_Leather": 1,
+    "Int_Leather02": 1,
+    "Int_Cloth": 1,
+    "Int_Image": 1
+  },
+  "textures": {
+    "shadow": {
+      "file": "textures/CarShadow_baseColor.png",
+      "size": 128,
+      "format": "png"
+    },
+    "extPl": {
+      "file": "textures/Chrome_baseColor.jpg",
+      "size": 1024,
+      "format": "webp",
+      "quality": 85
+    },
+    "extPlO": {
+      "file": "textures/Plastic_MapB_metallicRoughness.png",
+      "size": 1024,
+      "format": "png",
+      "colors": 256
+    },
+    "glass": {
+      "color": "#18232b",
+      "size": 256
+    },
+    "extImg": {
+      "file": "textures/emiss_light_baseColor.jpg",
+      "size": 1024,
+      "format": "png",
+      "colors": 256
+    },
+    "paintO": {
+      "color": "#ffffff",
+      "size": 512
+    },
+    "wheel": {
+      "color": "#25272a",
+      "size": 512
+    },
+    "intPl": {
+      "file": "textures/interior1_baseColor.jpg",
+      "size": 1024,
+      "format": "webp",
+      "quality": 85
+    },
+    "intPlO": {
+      "color": "#b0b0b0",
+      "size": 512
+    },
+    "cloth": {
+      "color": "#5a4032",
+      "size": 512
+    },
+    "clothO": {
+      "color": "#ffffff",
+      "size": 512
+    },
+    "intImg": {
+      "file": "textures/interior1_baseColor.jpg",
+      "size": 1024,
+      "format": "png",
+      "colors": 256
+    },
+    "lea2": {
+      "color": "#6b4534",
+      "size": 512
+    },
+    "lea": {
+      "file": "textures/interior1_baseColor.jpg",
+      "size": 1024,
+      "format": "webp",
+      "quality": 85
+    },
+    "leaO": {
+      "color": "#ffffff",
+      "size": 512
+    },
+    "ipaintO": {
+      "color": "#ffffff",
+      "size": 512
+    }
+  },
+  "lampGlass": "^Lamp_Front"
+}
