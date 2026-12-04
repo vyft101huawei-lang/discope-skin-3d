@@ -320,6 +320,11 @@ var S3D = (function () {
       g.add(m); carG.add(g); wheels.push(g); info['wheel' + q[0]] = [Math.round(ctr.y * 1000) / 1000, Math.round(ctr.z * 1000) / 1000];
     });
   }
+  function makeShelf() {                                             // полка за задними сиденьями: закрывает пустоту в Климате
+    if (!CAR.cabinShelf) return;
+    var m = new T.Mesh(new T.PlaneGeometry(1.6, 1.3), new T.MeshStandardMaterial({ color: 0x0b0d12, roughness: 1, metalness: 0 }));
+    m.rotation.x = -Math.PI / 2; m.position.set(0, 1.15, -1.62); scene.add(m);
+  }
   function makeRoad() {                                               // дорога в 3D: полосы уходят вперёд и поворачиваются вместе с камерой
     var c = document.createElement('canvas'); c.width = 256; c.height = 128;
     var g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 256, 0);
@@ -419,7 +424,7 @@ var S3D = (function () {
       var da = -dx * k, de = dy * k; view.az += da; view.el = clampEl(view.el + de);
       vel.az = vel.az * 0.5 + 0.5 * da / dt; vel.el = vel.el * 0.5 + 0.5 * de / dt; if (drag.moved > 4 && user.onDrag) user.onDrag(); kick();
     });
-    function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (e.pointerId !== drag.id) return; drag.on = false; if (!drag.live || e.timeStamp - drag.t > 90) vel.az = vel.el = 0; drag.live = false; vel.az = Math.max(-6, Math.min(6, vel.az)); vel.el = Math.max(-4, Math.min(4, vel.el)); kick(); }
+    function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} if (e.pointerId !== drag.id) return; drag.on = false; if (!drag.live || e.timeStamp - drag.t > 90) vel.az = vel.el = 0; drag.live = false; vel.az = Math.max(-6, Math.min(6, vel.az)); vel.el = Math.max(-4, Math.min(4, vel.el)); kick(); }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; }, false);
     cv.addEventListener('webglcontextrestored', function () { ready = true; kick(); }, false);
@@ -438,7 +443,7 @@ var S3D = (function () {
     info.gl = R.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL';
     scene = new T.Scene(); cam = new T.PerspectiveCamera(24, 1, 0.3, 60);
     var list, ta = performance.now(), tb, tc;
-    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeWheels(); info.wheels = wheels.length; makeFloor(); makeRoad(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
+    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeWheels(); info.wheels = wheels.length; makeFloor(); makeRoad(); makeShelf(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
     catch (e2) { info.why = String(e2 && e2.message || e2); if (done) done(false); return false; }
     bind(); resize();
     loadTextures(list, function () {

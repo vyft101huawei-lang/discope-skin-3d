@@ -313,6 +313,7 @@ function car3dBind() {
   cv.addEventListener('click', function () {});               // холст «нажимаемый»: iOS не уводит касание машины на соседнюю кнопку
   // касание началось на машине, а «клик» пришёл на другую кнопку — это перенос iOS, его не выполняем
   d.addEventListener('pointerdown', function (e) {
+    if (e.clientX > innerWidth - 130 && e.clientY < 62) return;   // угол приложения: не перехватываем кнопку DiScope
     var t = e.target; C3.pd = { cv: t === cv, t: Date.now() };
     C3.out = car3dZoneOn() && t !== cv && t.closest && !t.closest('.sheet') && !t.closest('[data-c3reset]') ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: ts(e), far: 0 } : null;
   }, true);
@@ -320,6 +321,7 @@ function car3dBind() {
   d.addEventListener('pointercancel', function () { C3.out = null; }, true);
   // окно детали открыто, касание мимо машины и мимо окна — окно закрывается (кнопка под пальцем при этом не срабатывает)
   d.addEventListener('pointerup', function (e) {
+    if (e.clientX > innerWidth - 130 && e.clientY < 62) return;
     var o = C3.out; C3.out = null; if (!o || o.id !== e.pointerId || !car3dZoneOn()) return;
     if (o.far <= C3_SLOP && ts(e) - o.t < C3_TAPMS) { C3.eat = Date.now() + 700; clearTimeout(C3.tapT); sheet = null; draw(); }
   }, true);

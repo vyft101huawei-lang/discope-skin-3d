@@ -100,7 +100,9 @@ N.forEach((n, i) => {
   for (const p of g.meshes[n.mesh].primitives) {
     let mat = matOf(g.materials[p.material].name);
     if (mat === 'Ext_Glass' && LAMPGLASS && anc(i, LAMPGLASS)) mat = 'Ext_LampGlass';
-    const gp = (part === 'ext' && mat === 'Ext_Glass' && prof.bodyGlassPart) ? prof.bodyGlassPart : part;   // только стекло, не весь кузов
+    let roofGlass = part === 'ext' && mat === 'Ext_Glass' && prof.bodyGlassPart;   // только стекло, не весь кузов
+    if (roofGlass && prof.bodyGlassMinY) { const ap = g.accessors[p.attributes.POSITION]; if (ap && ap.min && ap.max) { const cy = (ap.min[1] + ap.max[1]) / 2; const wy = rel[5] * cy + rel[13]; if (wy < prof.bodyGlassMinY) roofGlass = false; } }
+    const gp = roofGlass ? prof.bodyGlassPart : part;
     const key = pv + '|' + gp + '|' + mat;
     let G = groups.get(key); if (!G) groups.set(key, G = { pv, part: gp, mat, pos: [], nrm: [], uv: [[], [], []], idx: [], vc: 0 });
     const P = acc(p.attributes.POSITION), Nn = acc(p.attributes.NORMAL), ix = acc(p.indices), vc = P.length / 3;

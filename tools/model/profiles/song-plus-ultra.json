@@ -265,5 +265,6 @@
     }
   },
   "lampGlass": "^Lamp_Front",
-  "bodyGlassPart": "roof"
+  "bodyGlassPart": "roof",
+  "bodyGlassMinY": 1.35
 }
