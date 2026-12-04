@@ -95,15 +95,14 @@ const groups = new Map();
 N.forEach((n, i) => {
   if (n.mesh === undefined || world[i] === undefined) return;
   let pv = pivOf(i), part = partOf(i, pv);
-  // стекло, запечённое в кузов (панорамная крыша/заднее стекло), переносим в отдельную часть, чтобы скрывать в Климате
-  if (part === 'ext' && prof.bodyGlassPart) { for (const p of g.meshes[n.mesh].primitives) { const mm = matOf(g.materials[p.material].name); if (mm === 'Ext_Glass') { part = prof.bodyGlassPart; break; } } }
   const rel = pv === 0 ? world[i] : mul(inv(world[pivots[pv].node]), world[i]);
   const flip = det3(rel) < 0;
   for (const p of g.meshes[n.mesh].primitives) {
     let mat = matOf(g.materials[p.material].name);
     if (mat === 'Ext_Glass' && LAMPGLASS && anc(i, LAMPGLASS)) mat = 'Ext_LampGlass';
-    const key = pv + '|' + part + '|' + mat;
-    let G = groups.get(key); if (!G) groups.set(key, G = { pv, part, mat, pos: [], nrm: [], uv: [[], [], []], idx: [], vc: 0 });
+    const gp = (part === 'ext' && mat === 'Ext_Glass' && prof.bodyGlassPart) ? prof.bodyGlassPart : part;   // только стекло, не весь кузов
+    const key = pv + '|' + gp + '|' + mat;
+    let G = groups.get(key); if (!G) groups.set(key, G = { pv, part: gp, mat, pos: [], nrm: [], uv: [[], [], []], idx: [], vc: 0 });
     const P = acc(p.attributes.POSITION), Nn = acc(p.attributes.NORMAL), ix = acc(p.indices), vc = P.length / 3;
     const uvs = [0, 1, 2].map(k => p.attributes['TEXCOORD_' + k] !== undefined ? acc(p.attributes['TEXCOORD_' + k]) : null);
     for (let v = 0; v < vc; v++) {
