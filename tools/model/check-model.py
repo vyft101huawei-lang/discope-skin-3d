@@ -15,7 +15,7 @@ REQUIRED_NODES = [
     'Roof_Panel', 'Roof_Headliner',
     'ChargePort_L', 'ChargePort_R',
     'Sunroof_Panel', 'Shade_F', 'Shade_R',
-    'Wheel_Front', 'Wheel_Rear',
+    'Wheel_Front', 'Wheel_Rear', 'Brake_Static', 'Body',
 ]
 OPTIONAL_NODES = ['Lamp_Front', 'Lamp_Rear']
 REQUIRED_ANIMS = [
