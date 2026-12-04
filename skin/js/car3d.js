@@ -24,6 +24,9 @@ var C3_AT = C3_CAR.points;                                     // точки н�
 var C3_AT2 = C3_CAR.pairs;                                     // места из двух точек (зеркала)
 var C3_DOOR = { door_lf: 0, door_rf: 1, door_lb: 2, door_rb: 3 };
 var C3_WHEEL = { fl: 'Переднее левое колесо', fr: 'Переднее правое колесо', rl: 'Заднее левое колесо', rr: 'Заднее правое колесо' };
+function c3DriveOn() { var v = sget('c3drive'); return v === null || v === undefined ? true : !!v; }
+function c3DriveNow() { return c3DriveOn() && carOnline() !== false; }
+function c3ScaleNow() { var v = Number(sget('c3scale')); return isFinite(v) && v > 0 ? v : 1; }
 
 TR['Полночь'] = ['Північ', 'Midnight'];
 TR['модель машины'] = ['модель авто', 'car model'];
@@ -150,7 +153,8 @@ function carSvg(mode) {
   }
   var unl = (m === 'home' || m === 'body') && lockedNow() === false;
   var reset = m === 'battery' ? '' : '<button class="c3-reset" data-c3reset="1" aria-label="' + esc(L('Вернуть вид')) + '" title="' + esc(L('Вернуть вид')) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>';
-  return '<div class="car-wrap c3' + (carOnline() === false ? ' pale' : '') + (unl ? ' c3-unl' : '') + (C3.ok ? '' : ' c3-wait') + (car3dOff(m) ? ' c3-moved' : '') + '" data-c3="' + m + '">' +
+  var scene = (m === 'home' && c3DriveNow()) ? '<div class="c3-scene" aria-hidden="true"><i class="sky"></i><i class="sun"></i><i class="dune a"></i><i class="dune b"></i><i class="road"></i><i class="lane"></i></div>' : '';
+  return '<div class="car-wrap c3' + (carOnline() === false ? ' pale' : '') + (unl ? ' c3-unl' : '') + (C3.ok ? '' : ' c3-wait') + (car3dOff(m) ? ' c3-moved' : '') + (scene ? ' c3-drive' : '') + '" data-c3="' + m + '">' + scene +
     '<div class="c3-slot"><div class="c3-load"><i class="sp"></i><span>' + esc(L('Загрузка…')) + '</span></div></div>' +
     '<svg class="car3d" viewBox="' + (m === 'light' ? '-12 8 384 340' : '-12 -16 384 360') + '" width="100%" role="group" aria-label="' + L('Машина') + '">' + o + '</svg>' + power + reset + '</div>';
 }
@@ -184,6 +188,7 @@ function car3dMount() {
   car3dMirror(mode);
   if (C3.first) { S3D.view(car3dViewOf(mode), 0); car3dFit(0); C3.first = false; }
   else if (changed) { C3.hold = ''; if (g0 !== g1) { C3.user = false; S3D.view(car3dViewOf(mode), 750); } car3dFit(g0 !== g1 ? 750 : 0); }
+  S3D.drive(c3DriveNow() && mode === 'home');
   C3.W = 0; car3dPlace(); S3D.kick();
   clearTimeout(C3.snapT); if (!sheet && C3.snapSig[mode] !== C3.sig) C3.snapT = setTimeout(function () { C3.wantSnap = true; if (C3.ok) S3D.kick(); }, 1400);   // снимок для листания — только когда вид машины изменился
 }
@@ -241,11 +246,13 @@ function car3dStart() {
       if (done) return; if (!ok) return fail();
       done = true; C3.ok = true;
       S3D.paint(paintColor());                                     // цвет кузова из настроек
+      S3D.scale(c3ScaleNow()); S3D.onScale(function (v) { sset('c3scale', v); });   // пинч-масштаб запоминается
       Object.keys(C3_AT).forEach(function (k) { S3D.anchor('c3_' + k, [C3_AT[k]]); });
       Object.keys(C3_AT2).forEach(function (k) { S3D.anchor('c3_' + k, C3_AT2[k]); });
       S3D.onFrame(car3dPlace);
       S3D.onDrag(function () { if (C3.mode !== 'battery') C3.user = true; });
       car3dBind();
+      S3D.drive(c3DriveNow() && C3.mode === 'home');
       window.__s3ready = true;
       draw();
     });
@@ -262,7 +269,7 @@ function car3dReset() {
   if (!C3.ok || C3.mode === 'battery') return;
   var c = C3.mode === 'clim'; C3.user = false;
   if (c) { C3.viewC = { az: C3_DEFC.az, el: C3_DEFC.el }; sset('c3viewc', null); } else { C3.view = { az: C3_DEF.az, el: C3_DEF.el }; sset('c3view', null); }
-  S3D.view(car3dViewOf(C3.mode), 650); if (C3.wrap) C3.wrap.classList.remove('c3-moved'); car3dSnapSoon();
+  S3D.view(car3dViewOf(C3.mode), 650); S3D.scale(1); sset('c3scale', null); if (C3.wrap) C3.wrap.classList.remove('c3-moved'); car3dSnapSoon();
 }
 
 // ---------- палец на машине: касание или поворот
@@ -277,15 +284,20 @@ function car3dBind() {
     var t = C3.tap; if (!t || t.id !== id) return; C3.tap = null; t.far = Math.max(t.far, Math.abs(x - t.x) + Math.abs(y - t.y));
     if (t.far <= C3_SLOP && ts(e) - t.t < C3_TAPMS) car3dTapAt(t.x, t.y, how, ts(e)); else if (t.far > C3_SLOP) car3dSnapSoon();
   };
-  var cancel = function () { C3.tap = null; };
+  var cancel = function () { C3.tap = null; }, ptrs = 0;
+  var pdown = function () { ptrs++; if (ptrs > 1) C3.tap = null; };      // второй палец — пинч, а не касание детали
+  var pup = function () { ptrs = Math.max(0, ptrs - 1); };
   if (window.PointerEvent) {
+    cv.addEventListener('pointerdown', pdown, true);
+    cv.addEventListener('pointerup', pup, true);
+    cv.addEventListener('pointercancel', pup, true);
     cv.addEventListener('pointerdown', function (e) { if (e.isPrimary === false || e.button > 0) return; down(e.pointerId, e.clientX, e.clientY, e); });
     cv.addEventListener('pointermove', function (e) { move(e.pointerId, e.clientX, e.clientY); });
     cv.addEventListener('pointerup', function (e) { up(e.pointerId, e.clientX, e.clientY, 'pointer:' + (e.pointerType || ''), e); });
     cv.addEventListener('pointercancel', cancel);
       } else {
     var pt = function (e) { return (e.changedTouches && e.changedTouches[0]) || e; };
-    cv.addEventListener('touchstart', function (e) { var q = pt(e); down('t', q.clientX, q.clientY, e); }, { passive: true });
+    cv.addEventListener('touchstart', function (e) { var q = pt(e); if (e.touches && e.touches.length > 1) { C3.tap = null; return; } down('t', q.clientX, q.clientY, e); }, { passive: true });
     cv.addEventListener('touchmove', function (e) { var q = pt(e); move('t', q.clientX, q.clientY); }, { passive: true });
     cv.addEventListener('touchend', function (e) { var q = pt(e); up('t', q.clientX, q.clientY, 'touch', e); if (e.cancelable) e.preventDefault(); });
     cv.addEventListener('touchcancel', cancel);
@@ -371,12 +383,12 @@ function car3dHidden() {
 }
 function car3dAim(ms) {
   if (!C3.ok) return;
-  var z = car3dZoneOn() ? sheet.key : C3.hold, key = C3.mode === 'battery' ? '' : (z || ''), hid = key ? car3dHidden() : 0, sig = key + '@' + car3dGroup(C3.mode) + '@' + hid;
+  var z = car3dZoneOn() ? sheet.key : C3.hold, key = C3.mode === 'battery' ? '' : (z || ''), sig = key + '@' + car3dGroup(C3.mode);
   if (sig === C3.aim) return; C3.aim = sig;
   var p = key ? (C3_WH[key] || C3_AT[key] || (C3_AT2[key] && C3_AT2[key].reduce(function (a, q) { return [a[0] + q[0] / C3_AT2[key].length, a[1] + q[1] / C3_AT2[key].length, a[2] + q[2] / C3_AT2[key].length]; }, [0, 0, 0]))) : null;
   if (!p) { S3D.zoom(null, 1, ms); return; }
   var c = C3.mode === 'clim', t = S3D.center(), c0 = c ? [0, (C3_CABIN.y0 + C3_CABIN.y1) / 2, (C3_CABIN.z0 + C3_CABIN.z1) / 2] : t, s = c ? C3_ZOOM.sc : C3_ZOOM.s;
-  S3D.zoom([t[0] + (p[0] - c0[0]) * s, t[1] + (p[1] - c0[1]) * s, t[2] + (p[2] - c0[2]) * s], c ? C3_ZOOM.kc : C3_ZOOM.k, ms, hid);
+  S3D.zoom([t[0] + (p[0] - c0[0]) * s, t[1] + (p[1] - c0[1]) * s, t[2] + (p[2] - c0[2]) * s], c ? C3_ZOOM.kc : C3_ZOOM.k, ms || 620, 0);
 }
 
 // ---------- палец: что под ним

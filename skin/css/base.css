@@ -519,8 +519,8 @@ body.light svg.bt{color:#1f5fd6}
 .chip>svg.bt,.car-pane .chips .chip>svg.bt{width:14px;height:14px;margin-left:1px}
 
 /* 1.64 measured layout. Native safe areas retained unless explicitly disabled. */
-:root{--skin-safe-top:env(safe-area-inset-top,0px);--skin-safe-bottom:env(safe-area-inset-bottom,0px)}
-html[data-skin-insets="embedded"]{--skin-safe-top:0px;--skin-safe-bottom:0px}
+:root{--skin-safe-top:env(safe-area-inset-top,0px);--skin-safe-bottom:env(safe-area-inset-bottom,0px);--skin-safe-left:env(safe-area-inset-left,0px);--skin-safe-right:env(safe-area-inset-right,0px)}
+html[data-skin-insets="embedded"]{--skin-safe-top:0px;--skin-safe-bottom:0px}html[data-skin-insets="embedded"]{--skin-safe-left:0px;--skin-safe-right:0px}
 #app{height:100%;height:100dvh;min-height:0;min-width:0}
 #screen{flex:1 1 0%;min-height:0;min-width:0;padding-bottom:10px}
 #scaled-content{min-width:0;position:relative;margin:0}
@@ -528,10 +528,11 @@ html[data-skin-insets="embedded"]{--skin-safe-top:0px;--skin-safe-bottom:0px}
 .brand{min-height:60px}
 .brand .brand-name{min-height:32px}
 .brand button.net{min-height:28px;line-height:1.2;gap:2px 4px;padding:0}
-.tabs{padding-top:4px;padding-bottom:calc(6px + var(--skin-safe-bottom))}
+.tabs{padding-top:4px;padding-bottom:calc(6px + var(--skin-safe-bottom));padding-left:calc(2px + var(--skin-safe-left));padding-right:calc(2px + var(--skin-safe-right))}
 .car-pane>.card{height:auto;min-height:0;padding:6px 10px}
 .car-pages{align-items:start}
 .car-pager .car-wrap>.car3d{width:100%;height:var(--skin-car-height,auto);display:block}
+.car-wrap>.car3d{width:100%;height:clamp(190px,52vw,250px);display:block}
 .car-page-nav{padding:2px 0 4px;gap:2px;flex-wrap:wrap}
 .car-page-nav button{min-height:44px;padding:4px;line-height:1.2}
 .car-page-nav .car-page-tab{font-size:13px}

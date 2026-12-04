@@ -166,6 +166,14 @@ function setTempHtml(){var c=D.car||{};return '<div class="extra-inline">'+I('cl
 function aromaSummary(){var c=D.car||{},a=[1,2,3].map(function(i){var n=toNum(c['perfume_'+i+'_pct']);return n!==null&&n>=0&&n<=100?num(n,0)+'%':null;}).filter(Boolean);return a.length?a.join(' / '):L('Управление');}
 function aromaHtml(withActions){if(!capHasAroma())return '<p class="tiny">'+L('Приложение не передало эту функцию')+'</p>';var c=D.car||{},h='<div class="aroma-grid">';[1,2,3].forEach(function(i){var n=toNum(c['perfume_'+i+'_pct']);if(n===null||n<0||n>100)return;h+='<div><small>'+L('Картридж')+' '+i+'</small><b>'+num(n,0)+'%</b><div class="aroma-bar"><i style="width:'+n+'%"></i></div></div>';});h+='</div>';if(withActions)h+=tiles().filter(function(t){return /fragrance|perfume|aroma|аромат/i.test(String(t.node||'')+' '+String(t.cmd||'')+' '+String(t.title||''));}).map(actHtml).join('');return h;}
 
+// ---------- выбранные функции: что показывать на вкладке «Управление»
+function ctlHidden(){var a=sget('ctlhide');return Array.isArray(a)?a.map(String):[];}
+function ctlKey(t){return String((t&&t.node)||(t&&t.cmd)||'');}
+function ctlList(){return tiles().filter(function(t){return ctlHidden().indexOf(ctlKey(t))<0;});}
+function ctlVisibleCount(){return ctlList().length;}
+function ctlToggle(k){var a=ctlHidden(),i=a.indexOf(String(k));if(i<0)a.push(String(k));else a.splice(i,1);sset('ctlhide',a);draw();}
+function ctlReset(){sset('ctlhide',[]);draw();}
+
 // ---------- экран «Управление»: Климат · Кузов · Окна и люк · Свет ----------
 function cat(t) {
   var k = kind(t), hay = (String(t.node || '') + ' ' + String(t.cmd || '') + ' ' + String(t.title || '')).toLowerCase();
@@ -214,15 +222,15 @@ function paintHtml(){                                          // палитра
   return '<div class="sec"><span>'+L('Цвет кузова')+'</span></div><section class="card"><div class="prow">'+row+'</div><p class="tiny" style="margin:8px 0 0">'+L('Цвет меняется только на схеме: краску настоящей машины он не перекрашивает')+'</p></section>';
 }
 
-function screenControls(){if(!Array.isArray(cache.tiles)){loadTiles();return capNotice();}var c=D.car||{},by={};tiles().forEach(function(t){var g=cat(t);if(g==='drive')g='body';(by[g]=by[g]||[]).push(t);});
-  var ids=capCategoryIds(),primary=[['clim','Климат','clim'],['body','Кузов','door'],['win','Окна и люк','win'],['light','Свет','light']].filter(function(x){return ids.indexOf(x[0])>=0;});CTL_SWIPE=primary.map(function(x){return x[0];});var extra=[];
-  if(tiles().some(function(t){return t.needs==='key';}))extra.push(['keyless','Кейлес','key']);if(catalogCommands().length)extra.push(['catalog','Все команды','sliders']);if(ids.indexOf('other')>=0)extra.push(['other','Прочее','sliders']);
+function screenControls(){if(!Array.isArray(cache.tiles)){loadTiles();return capNotice();}var c=D.car||{},by={};ctlList().forEach(function(t){var g=cat(t);if(g==='drive')g='body';(by[g]=by[g]||[]).push(t);});
+  var ids=capCategoryIds().filter(function(id){return (by[id]||[]).length>0;}),primary=[['clim','Климат','clim'],['body','Кузов','door'],['win','Окна и люк','win'],['light','Свет','light']].filter(function(x){return ids.indexOf(x[0])>=0;});CTL_SWIPE=primary.map(function(x){return x[0];});var extra=[];
+  if(ctlList().some(function(t){return t.needs==='key';}))extra.push(['keyless','Кейлес','key']);if(catalogCommands().length)extra.push(['catalog','Все команды','sliders']);if(ids.indexOf('other')>=0)extra.push(['other','Прочее','sliders']);
   var all=primary.concat(extra);if(!all.some(function(x){return x[0]===ctl;}))ctl=all.length?all[0][0]:'';
   var btn=function(x){return '<button data-ctl="'+x[0]+'" class="'+(ctl===x[0]?'on':'')+'">'+I(x[2],20)+'<span>'+L(x[1])+'</span></button>';};
   var h=offlineBox(true)+capNotice()+(primary.length?'<div class="cseg">'+primary.map(btn).join('')+'</div>':''),more=extra.length?'<div class="sec"><span>'+L('Дополнительно')+'</span></div><div class="cseg">'+extra.map(btn).join('')+'</div>':'';
-  if(!all.length)return h+(cache.capStatus==='ready'?'<p class="hint">'+L('Приложение не передало команды для этой машины')+'</p>':'');var list=by[ctl]||[],grid=function(a){return '<div class="q">'+a.map(tileHtml).join('')+'</div>';};
+  if(!all.length)return h+(tiles().length?'<p class="hint">'+L('Все функции скрыты. Включите их в «Опции → Настройки → Функции управления».')+'</p>':cache.capStatus==='ready'?'<p class="hint">'+L('Приложение не передало команды для этой машины')+'</p>':'');var list=by[ctl]||[],grid=function(a){return '<div class="q">'+a.map(tileHtml).join('')+'</div>';};
   if(ctl==='catalog')return h+'<div class="sec"><span>'+L('Все команды')+'</span></div><section class="card">'+catalogCommands().map(commandHtml).join('')+'</section><button class="btn" data-cap-report="1">'+L('Возможности машины')+'</button>'+more;
-  if(ctl==='keyless')return h+'<section class="card"><h3>'+L('Кейлес')+'</h3><p class="hint">'+esc(keylessState(c))+'</p>'+grid(tiles().filter(function(t){return t.needs==='key';}))+'</section>'+more;
+  if(ctl==='keyless')return h+'<section class="card"><h3>'+L('Кейлес')+'</h3><p class="hint">'+esc(keylessState(c))+'</p>'+grid(ctlList().filter(function(t){return t.needs==='key';}))+'</section>'+more;
   var at=h.length;if(ctl!=='other')h+='<section class="card" style="padding-top:4px;padding-bottom:4px">'+carSvg(ctl)+car3dHint(ctl)+'</section>';
   if(ctl==='body')h+=paintHtml();
   if(ctl==='clim'){if(isNum(c.ac_set_temp)||isNum(c.cabin_temp))h+=setTempHtml();if(['ac_temp_main_set','ac_temp_deputy_set'].some(function(cmd){var sp=tempSpec(cmd);return sp&&sp.ok;}))h+='<button class="row" data-zone="climate">'+I('clim',20)+'<span class="k">'+L('Задать температуру')+'</span>'+I('chev',16)+'</button>';

@@ -75,7 +75,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .map{background:rgba(255,255,255,.06)}
 
 /* ---------- нижняя панель: стеклянная, парит над экраном */
-.tabs{margin:0 6px calc(8px + var(--skin-safe-bottom));padding:5px 2px;border:1px solid rgba(255,255,255,.2);border-radius:32px;background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));
+.tabs{margin:0 calc(6px + var(--skin-safe-right)) calc(8px + var(--skin-safe-bottom)) calc(6px + var(--skin-safe-left));padding:5px 2px;border:1px solid rgba(255,255,255,.2);border-radius:32px;background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));
   -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -9px 16px -10px rgba(140,255,230,.18),0 18px 34px -14px rgba(0,0,0,.9)}
 .tabs button{border-radius:26px;color:var(--mu);letter-spacing:-.3px}
 .tabs button.on{background:var(--lit);color:var(--lit-ink);box-shadow:var(--lit-s);margin:0 -3px;padding-left:4px;padding-right:4px}
@@ -176,3 +176,26 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .row .k small{font-size:11px}
 
 #screen{overflow-anchor:none}   /* место экрана при перерисовке держит сам скин */
+
+/* ---------- акценты оформления: палитра тем в «Опции → Настройки → Оформление» */
+html[data-accent="lazur"]{--ac:#7cc4ff;--acd:rgba(124,196,255,.15);--acg:rgba(124,196,255,.16);--onac:#04182a;--lit:#a9dcff;--lit-ink:#04182a;--lit-s:0 0 20px rgba(80,170,255,.42),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7)}
+html[data-accent="violet"]{--ac:#b79bff;--acd:rgba(183,155,255,.16);--acg:rgba(183,155,255,.17);--onac:#150a2e;--lit:#cbb6ff;--lit-ink:#150a2e;--lit-s:0 0 20px rgba(150,110,255,.45),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7)}
+html[data-accent="amber"]{--ac:#ffc46b;--acd:rgba(255,196,107,.15);--acg:rgba(255,196,107,.17);--onac:#2a1703;--lit:#ffd694;--lit-ink:#2a1703;--lit-s:0 0 20px rgba(255,170,70,.42),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7)}
+html[data-accent="rose"]{--ac:#ff8fb1;--acd:rgba(255,143,177,.15);--acg:rgba(255,143,177,.17);--onac:#2c0713;--lit:#ffb3ca;--lit-ink:#2c0713;--lit-s:0 0 20px rgba(255,110,160,.42),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7)}
+html[data-accent="emerald"]{--ac:#8ef0a8;--acd:rgba(142,240,168,.15);--acg:rgba(142,240,168,.17);--onac:#06230f;--lit:#b3ffc6;--lit-ink:#06230f;--lit-s:0 0 20px rgba(90,230,130,.42),inset 0 1px 0 #fff,inset 0 14px 14px -10px rgba(255,255,255,.7)}
+.accent-pal{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px}
+.accent-pal button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ln);background:var(--sw);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);min-width:48px}
+.accent-pal button.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg),inset 0 0 0 3px rgba(0,0,0,.35)}
+
+/* ---------- анимированный фон карточки: машина едет по пустынной дороге */
+.c3-scene{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:14px;pointer-events:none;opacity:.95}
+.c3-scene .sky{position:absolute;left:0;right:0;top:0;bottom:52%;background:linear-gradient(180deg,#141c33 0%,#2b2a4a 34%,#7c4a52 68%,#e08a5a 88%,#f4b477 100%)}
+.c3-scene .sun{position:absolute;left:15%;top:30%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff0c8 0%,#ffc27a 52%,rgba(255,170,90,0) 70%);filter:blur(1px);opacity:.9}
+.c3-scene .dune{position:absolute;left:-15%;right:-15%;bottom:49%;height:22%;background:radial-gradient(70% 120% at 28% 100%,#5b4149 0%,rgba(91,65,73,0) 70%),radial-gradient(60% 120% at 82% 100%,#6b4a4f 0%,rgba(107,74,79,0) 72%);opacity:.85}
+.c3-scene .dune.b{bottom:45%;height:18%;opacity:.55;filter:blur(1.5px)}
+.c3-scene .road{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(180deg,#33343d 0%,#1b1d24 45%,#0e1015 100%);box-shadow:inset 0 14px 26px rgba(0,0,0,.55),inset 0 -30px 40px rgba(0,0,0,.5)}
+.c3-scene .road::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,rgba(255,180,120,.55),transparent)}
+.c3-scene .lane{position:absolute;left:-12%;right:-12%;bottom:21%;height:7px;background:repeating-linear-gradient(90deg,rgba(255,226,170,.8) 0 30px,rgba(255,226,170,0) 30px 84px);animation:c3lane 1.05s linear infinite;filter:blur(.3px);opacity:.85}
+@keyframes c3lane{from{transform:translateX(0)}to{transform:translateX(-84px)}}
+.c3-drive .c3-slot::after{content:'';position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(180deg,rgba(4,6,15,0),rgba(4,6,15,.55));pointer-events:none}
+@media(prefers-reduced-motion:reduce){.c3-scene .lane{animation:none}}

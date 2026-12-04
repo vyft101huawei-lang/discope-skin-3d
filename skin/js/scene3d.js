@@ -8,6 +8,7 @@ var S3D = (function () {
   var W = 0, H = 0, raf = 0, last = 0, ready = false, dirty = true, fails = '';
   var view = { az: 0.74, el: 0.25 }, vel = { az: 0, el: 0 }, pad = { t: 0.06, b: 0.1, s: 0.05 };
   var st = { door_lf: 0, door_rf: 0, door_lb: 0, door_rb: 0, trunk: 0, hood: 0, capl: 0, capr: 0, roof: 0, lights: 0, win_lf: 0, win_rf: 0, win_lb: 0, win_rb: 0, glow: 0, air: 0 };
+  var userZoom = 1, driveOn = false, wheels = [];
   var tw = {}, subs = [], focusKey = null, focusT = 0;
   var info = { ok: false, gl: '', tris: 0, loadMs: 0, fps: 0, why: '', busy: false };
   var CAR = window.S3_CAR || {};                                   // паспорт модели: js/car-config.js
@@ -308,6 +309,14 @@ var S3D = (function () {
       else { v1.fromArray(tr.v, i * 3); v2.fromArray(tr.v, (i + 1) * 3); p.g.position.copy(v1).lerp(v2, f); }
     }
   }
+  function makeWheels() {                                            // колёса крутятся вокруг оси x через их центр
+    var w = CAR.wheels || {};
+    [['body.wheelf', w.wheel_fl], ['body.wheel', w.wheel_rl]].forEach(function (q) {
+      var m = parts[q[0]], c = q[1]; if (!m || !c) return;
+      var g = new T.Group(); g.position.set(0, c[1], c[2]); m.position.set(0, -c[1], -c[2]);
+      g.add(m); carG.add(g); wheels.push(g);
+    });
+  }
   function apply() {
     ['door_lf', 'door_rf', 'door_lb', 'door_rb'].forEach(function (k) { if (!piv[k]) return; track(piv[k], st[k]); var w = parts[k + '.win']; if (w) w.position.y = OPEN.win * st['win_' + k.slice(5)]; });
     ['trunk', 'st_l1', 'st_l2', 'st_r1', 'st_r2'].forEach(function (k) { if (piv[k]) track(piv[k], st.trunk); });
@@ -338,27 +347,9 @@ var S3D = (function () {
       px = x * right.x + y * right.y + z * right.z; py = x * up.x + y * up.y + z * up.z; pz = x * dir.x + y * dir.y + z * dir.z;
       d = Math.max(d, pz + Math.abs(px) / (tHh * 1.04), pz + Math.abs(py) / (tv * 1.04));
     }
-    d = d / zm.k;                                                     // приближение: камера подходит ближе и смотрит в сторону выбранной детали
+    d = d / (zm.k * userZoom);                                       // приближение: камера ближе и смотрит на деталь; пинч — общий масштаб
     v4.copy(TARGET); v4.x += zm.x; v4.y += zm.y; v4.z += zm.z;
-    if (zm.k > 1.001 && !FR) {                                        // приближение: соседние детали остаются в кадре
-      for (var it = 0; it < 4; it++) {
-        var mn = 1e9, mx = -1e9, LIM = CAR.zoomLimit.edge, OVER = CAR.zoomLimit.over, sh = 0, nx, wd, zc = (bz0 + bz1) / 2, hz = (bz1 - bz0) / 2, sx, sz, q;
-        for (i = 0; i < 20; i++) {                                      // очертание кузова: углы скруглены, крыша уже — точнее, чем коробка
-          sx = i & 1 ? 1 : -1; sz = i & 2 ? 1 : -1; q = i >> 2;
-          x = sx * bx * (q === 0 || q === 1 ? 0.55 : q === 4 ? 0.6 : 1) - v4.x;
-          y = (q === 0 || q === 2 ? by0 : q === 1 ? by0 + (by1 - by0) * 0.6 : q === 3 ? by0 + (by1 - by0) * 0.7 : by1) - v4.y;
-          z = zc + sz * hz * (q === 0 || q === 1 ? 1 : q === 4 ? 0.35 : 0.62) - v4.z;
-          px = x * right.x + y * right.y + z * right.z; pz = x * dir.x + y * dir.y + z * dir.z;
-          nx = px / (Math.max(0.5, d - pz) * th * cam.aspect); if (nx < mn) mn = nx; if (nx > mx) mx = nx;
-        }
-        wd = mx - mn;
-        if (wd > 2 * LIM * OVER * 1.01) { d *= wd / (2 * LIM * OVER); continue; }   // машина шире кадра больше чем на десятую — камера отходит
-        if (wd <= 2 * LIM) { if (mn < -LIM) sh = -LIM - mn; else if (mx > LIM) sh = LIM - mx; }   // помещается — не срезать ни с одного бока
-        else { if (mn > -LIM) sh = -LIM - mn; else if (mx < LIM) sh = LIM - mx; }                 // не помещается — не оставлять пустого места с одного бока
-        if (Math.abs(sh) < 0.004) break;
-        v4.addScaledVector(right, -sh * d * th * cam.aspect);
-      }
-    }
+    // приближение идёт прямо к детали: камера не подбирает кадр по бокам (это давало рывки в сторону)
     cy = (pb - pad.t) * th * d;                                    // сдвиг кадра под подписи сверху и снизу
     cam.position.copy(v4).addScaledVector(dir, d).addScaledVector(up, -cy);
     cam.up.copy(up); cam.lookAt(v1.copy(v4).addScaledVector(up, -cy));
@@ -376,21 +367,30 @@ var S3D = (function () {
       view.az += vel.az * dt; view.el = clampEl(view.el + vel.el * dt); var f = Math.pow(0.0025, dt); vel.az *= f; vel.el *= f; active = true; dirty = true;
     }
     if (focusKey) { focusT += dt; if (focusT < 2.4) { st.glow = 0.62 + 0.38 * Math.cos(focusT * 5.2); active = true; dirty = true; } else if (st.glow !== 0.8) { st.glow = 0.8; dirty = true; } }
+    var driveFrame = false;
+    if (driveOn && ready) { var wv = dt * 7.5; for (var wi = 0; wi < wheels.length; wi++) wheels[wi].rotation.x -= wv; driveFrame = true; dirty = true; }
     var amb = ambient(dt);
     var still = false;
     if (amb && !dirty && now - lastAmb > 30) { dirty = true; still = true; }   // ожившее окно климата рисуем не чаще 30 кадров в секунду; камера стоит — метки не трогаем
     if (dirty) { dirty = false; lastAmb = now; apply(); place(); scene.updateMatrixWorld(); aimGlows(); R.render(scene, cam); for (var i = 0; !still && i < subs.length; i++) subs[i](); }
     info.busy = active;
-    if (active || amb || drag.on) raf = requestAnimationFrame(tick); else last = 0;
+    if (active || driveFrame || amb || drag.on) raf = requestAnimationFrame(tick); else last = 0;
   }
   function clampEl(e) { return Math.max(0.03, Math.min(1.5708, e)); }
   function tween(key, a, b, ms, set) { tw[key] = { a: a, b: b, d: Math.max(0.001, ms / 1000), p: 0, set: set }; kick(); }
 
   // ---------- палец: машина идёт за пальцем, вниз — взгляд сверху
-  var drag = { on: false, id: null, x: 0, y: 0, t: 0, moved: 0, live: false, sx: 0, sy: 0 }, SLOP = 9;
+  var drag = { on: false, id: null, x: 0, y: 0, t: 0, moved: 0, live: false, sx: 0, sy: 0 }, SLOP = 9, pts = {}, pinch = null;
+  function pinchDist() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.sqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y)); }
   function bind() {
-    cv.addEventListener('pointerdown', function (e) { drag.on = true; drag.live = false; drag.id = e.pointerId; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = e.timeStamp; drag.moved = 0; vel.az = vel.el = 0; delete tw.az; delete tw.el; try { cv.setPointerCapture(e.pointerId); } catch (_) {} kick(); });
+    cv.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pts).length === 2) { pinch = { d: pinchDist(), z: userZoom }; drag.on = false; drag.live = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} kick(); return; }
+      drag.on = true; drag.live = false; drag.id = e.pointerId; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = e.timeStamp; drag.moved = 0; vel.az = vel.el = 0; delete tw.az; delete tw.el; try { cv.setPointerCapture(e.pointerId); } catch (_) {} kick();
+    });
     cv.addEventListener('pointermove', function (e) {
+      if (pts[e.pointerId]) { pts[e.pointerId].x = e.clientX; pts[e.pointerId].y = e.clientY; }
+      if (pinch && Object.keys(pts).length >= 2) { var d = pinchDist(); if (pinch.d > 6 && d > 6) { userZoom = Math.max(0.55, Math.min(2.4, pinch.z * pinch.d / d)); if (user.onScale) user.onScale(userZoom); kick(); } return; }
       if (!drag.on || e.pointerId !== drag.id) return;
       if (!drag.live) { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) <= SLOP) return; drag.live = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; return; }   // дрожание пальца при касании — не поворот
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(0.004, (e.timeStamp - drag.t) / 1000), k = 3.4 / Math.max(240, W);
@@ -398,12 +398,12 @@ var S3D = (function () {
       var da = -dx * k, de = dy * k; view.az += da; view.el = clampEl(view.el + de);
       vel.az = vel.az * 0.5 + 0.5 * da / dt; vel.el = vel.el * 0.5 + 0.5 * de / dt; if (drag.moved > 4 && user.onDrag) user.onDrag(); kick();
     });
-    function up(e) { if (e.pointerId !== drag.id) return; drag.on = false; if (!drag.live || e.timeStamp - drag.t > 90) vel.az = vel.el = 0; drag.live = false; vel.az = Math.max(-6, Math.min(6, vel.az)); vel.el = Math.max(-4, Math.min(4, vel.el)); kick(); }
+    function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (e.pointerId !== drag.id) return; drag.on = false; if (!drag.live || e.timeStamp - drag.t > 90) vel.az = vel.el = 0; drag.live = false; vel.az = Math.max(-6, Math.min(6, vel.az)); vel.el = Math.max(-4, Math.min(4, vel.el)); kick(); }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; }, false);
     cv.addEventListener('webglcontextrestored', function () { ready = true; kick(); }, false);
   }
-  var user = { onDrag: null };
+  var user = { onDrag: null, onScale: null };
 
   // ---------- наружу
   function init(canvas, done) {
@@ -417,7 +417,7 @@ var S3D = (function () {
     info.gl = R.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL';
     scene = new T.Scene(); cam = new T.PerspectiveCamera(24, 1, 0.3, 60);
     var list, ta = performance.now(), tb, tc;
-    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeFloor(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
+    try { var env = makeEnv(); tb = performance.now(); list = makeMaterials(env); build(); makeWheels(); info.wheels = wheels.length; makeFloor(); makeGlows(); makeAir(); tc = performance.now(); info.tEnv = Math.round(tb - ta); info.tBuild = Math.round(tc - tb); }
     catch (e2) { info.why = String(e2 && e2.message || e2); if (done) done(false); return false; }
     bind(); resize();
     loadTextures(list, function () {
@@ -533,7 +533,9 @@ var S3D = (function () {
   function paint(hex) { PAINT = hex; ['Ext_Paint', 'Int_Paint', 'two_hood', 'two_capl', 'two_capr'].forEach(function (k) { if (mats[k]) mats[k].color.set(hex); }); kick(); }
   return {
     init: init, resize: resize, view: setView, pick: pick, mark: mark, set: set, get: function (k) { if (k === 'cap') k = 'cap' + CHARGE; return tw[k] ? tw[k].b : st[k]; }, focus: focus, project: project, paint: paint, info: info,
-    onFrame: function (fn) { subs.push(fn); }, onDrag: function (fn) { user.onDrag = fn; }, pad: function (t, b, s) { pad.t = t; pad.b = b; pad.s = s; kick(); },
-    angles: function () { return { az: view.az, el: view.el }; }, kick: kick, air: airSet, spot: spot, anchor: anchor, frame: frame, box: function () { return BOX; }, zoom: zoom, zoomK: function () { return tw.zoom ? 2 : zm.k; }, size: function () { return [W, H]; }, center: function () { return [TARGET.x, TARGET.y, TARGET.z]; }
+    onFrame: function (fn) { subs.push(fn); }, onDrag: function (fn) { user.onDrag = fn; }, onScale: function (fn) { user.onScale = fn; }, pad: function (t, b, s) { pad.t = t; pad.b = b; pad.s = s; kick(); },
+    angles: function () { return { az: view.az, el: view.el }; }, kick: kick,
+    scale: function (v) { if (v === undefined) return userZoom; userZoom = Math.max(0.55, Math.min(2.4, +v || 1)); kick(); return userZoom; },
+    drive: function (on) { driveOn = !!on; if (driveOn) kick(); }, air: airSet, spot: spot, anchor: anchor, frame: frame, box: function () { return BOX; }, zoom: zoom, zoomK: function () { return tw.zoom ? 2 : zm.k; }, size: function () { return [W, H]; }, center: function () { return [TARGET.x, TARGET.y, TARGET.z]; }
   };
 })();

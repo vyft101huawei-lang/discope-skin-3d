@@ -25,9 +25,9 @@ function layoutApply(){if(layoutBusy)return;layoutBusy=true;try{
   var pager=el.querySelector('.car-pager');
   if(pager){pager.style.removeProperty('--skin-car-height');var svgs=pager.querySelectorAll('.car-wrap>.car3d'),natural=0;
     Array.prototype.forEach.call(svgs,function(svg){natural=Math.max(natural,svg.getBoundingClientRect().width*424/384/z);});
-    var h=natural,minVisual=220;
+    var minVisual=170,prefVisual=Math.max(190,Math.min(260,Math.round(sc.clientWidth*0.56)));var h=Math.min(natural,prefVisual/z);
     pager.style.setProperty('--skin-car-height',h+'px');
-    for(var i=0;i<3;i++){var rect=pager.getBoundingClientRect(),sr=sc.getBoundingClientRect(),top=rect.top-sr.top+sc.scrollTop,allowed=sc.clientHeight-top-12,excess=rect.height-allowed;h=Math.max(Math.min(natural,minVisual/z),Math.min(natural,h-excess/z));pager.style.setProperty('--skin-car-height',Math.floor(h)+'px');}
+    for(var i=0;i<3;i++){var rect=pager.getBoundingClientRect(),sr=sc.getBoundingClientRect(),top=rect.top-sr.top+sc.scrollTop,allowed=sc.clientHeight-top-12,excess=rect.height-allowed;h=Math.max(Math.min(natural,minVisual/z),Math.min(h,h-excess/z));pager.style.setProperty('--skin-car-height',Math.floor(h)+'px');}h=Math.min(h,prefVisual/z);pager.style.setProperty('--skin-car-height',Math.floor(h)+'px');
     window.__skinFit164={svgLocalHeight:Math.floor(h),minimumVisual:minVisual,policy:'fit whole pager including switcher; scroll when minimum reached'};
   }
   var out=document.getElementById('layout-value'),range=document.getElementById('layout-range');if(out)out.textContent=layoutScale+'%';if(range)range.value=layoutScale;
