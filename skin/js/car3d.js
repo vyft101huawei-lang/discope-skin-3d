@@ -56,7 +56,7 @@ TR['Свет салона'] = ['Світло салону', 'Cabin light'];
 function car3dOwns(e) { return !!(e && e.target && e.target.id === 's3-cv'); }     // палец на машине — это поворот, а не листание
 function car3dMoving() { return false; }
 function car3dGroup(m) { return m === 'clim' ? 'c' : m === 'battery' ? 'b' : 'a'; }
-function car3dViewOf(m) { return m === 'battery' ? C3_TOP : m === 'clim' ? (C3.viewC || C3_DEFC) : (C3.view || C3_DEF); }
+function car3dViewOf(m) { if (m === 'battery') return C3_TOP; if (m === 'clim') { var v = C3.viewC || C3_DEFC; return { az: v.az, el: Math.max(1.05, v.el) }; } return C3.view || C3_DEF; }
 function car3dTurn(a, b) { var d = (a.az - b.az) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) + Math.abs(a.el - b.el); }
 function car3dOff(m) { var g = car3dGroup(m); return g === 'b' ? false : car3dTurn(car3dViewOf(m), g === 'c' ? C3_DEFC : C3_DEF) > 0.05; }
 function car3dRoofZones() { var c = D.car || {}; return ['sun', 'shadeF', 'shadeR'].filter(function (k) { return zoneTiles(k).own.length > 0 || (k === 'sun' && 'sunroof_open' in c); }); }
@@ -202,7 +202,7 @@ function car3dFit(ms) {
     var k = Math.min(W / vb[2], H / vb[3]), ox = (W - vb[2] * k) / 2, oy = (H - vb[3] * k) / 2;
     S3D.frame(C3_CAR.battery, 0);
     S3D.pad(Math.max(0.02, (oy + (C3_BODY.y1 - vb[1]) * k) / H), Math.max(0.02, 1 - (oy + (C3_BODY.y2 - vb[1]) * k) / H), Math.max(0.03, (ox + (C3_BODY.x1 - vb[0]) * k) / W));
-  } else if (m === 'clim') { S3D.frame(C3_CABIN, ms); S3D.pad(0.01, 0.01, 0.02); }
+  } else if (m === 'clim') { S3D.frame(null, ms); S3D.pad(0.06, 0.06, 0.02); }   // салон сверху, но машина целиком: не режем перед и зад
   else { S3D.frame(null, ms); S3D.pad(0.03, m === 'home' ? 0.05 : 0.07, 0.015); }
 }
 // окно детали (дверь, окно, багажник…) открыто — машина остаётся на виду над ним: экран подвигается к схеме, а после закрытия возвращается
@@ -241,7 +241,9 @@ function paintSet(hex) {
 function car3dStart() {
   C3.started = true;
   var keep = function (v, d) { return v && isNum(v.az) && isNum(v.el) ? { az: v.az, el: Math.max(0.03, Math.min(1.5708, v.el)) } : { az: d.az, el: d.el }; };
-  C3.view = keep(sget('c3view'), C3_DEF); C3.viewC = keep(sget('c3viewc'), C3_DEFC);
+  var vid = C3_CAR.id || 'car';
+  C3.view = keep(sget('c3view_' + vid), C3_DEF); C3.viewC = keep(sget('c3viewc_' + vid), C3_DEFC);
+  if (C3.viewC.el < 1.05) C3.viewC.el = C3_DEFC.el;   // салон всегда сверху: низкий угол от прошлой модели не тащим
   var done = false, fail = function () { if (done) return; done = true; C3.failed = true; window.__s3ready = true; car3dPark(); try { logAdd('3d', 'нет 3D: ' + ((S3D.info && S3D.info.why) || '?')); } catch (e) {} draw(); };
   try {
     var ret = S3D.init(C3.cv, function (ok) {
@@ -270,7 +272,8 @@ function car3dSnapSoon() {                                     // машину �
 function car3dReset() {
   if (!C3.ok || C3.mode === 'battery') return;
   var c = C3.mode === 'clim'; C3.user = false;
-  if (c) { C3.viewC = { az: C3_DEFC.az, el: C3_DEFC.el }; sset('c3viewc', null); } else { C3.view = { az: C3_DEF.az, el: C3_DEF.el }; sset('c3view', null); }
+  var vid = C3_CAR.id || 'car';
+  if (c) { C3.viewC = { az: C3_DEFC.az, el: C3_DEFC.el }; sset('c3viewc_' + vid, null); } else { C3.view = { az: C3_DEF.az, el: C3_DEF.el }; sset('c3view_' + vid, null); }
   S3D.view(car3dViewOf(C3.mode), 650); S3D.scale(1); sset('c3scale', null); if (C3.wrap) C3.wrap.classList.remove('c3-moved'); car3dSnapSoon();
 }
 
@@ -559,7 +562,8 @@ function car3dPlace() {
     var a = S3D.angles(), v = { az: Math.atan2(Math.sin(a.az), Math.cos(a.az)), el: a.el }, cm = C3.mode === 'clim';
     if (cm) C3.viewC = v; else C3.view = v;
     C3.wrap.classList.toggle('c3-moved', car3dOff(C3.mode));
-    clearTimeout(C3.saveT); C3.saveT = setTimeout(function () { sset('c3view', C3.view); sset('c3viewc', C3.viewC); }, 500);
+    var vid = C3_CAR.id || 'car';
+    clearTimeout(C3.saveT); C3.saveT = setTimeout(function () { sset('c3view_' + vid, C3.view); sset('c3viewc_' + vid, C3.viewC); }, 500);
   }
   var vb0 = C3.vb, k = C3.k, b = [], i, j, n;
   for (i = 0; i < C3.dyn.length; i++) {
