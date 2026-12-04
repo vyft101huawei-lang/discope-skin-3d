@@ -1,7 +1,7 @@
 {
   "name": "DiScope 3D",
   "author": "Barys Vishniakou",
-  "version": "3.54",
+  "version": "3.55",
   "contract": 1,
   "screens": [
     "car",
@@ -19,6 +19,15 @@
     "control"
   ],
   "changes": [
+    {
+      "version": "3.55",
+      "date": "2026-12-04",
+      "text": [
+        "Сборка под BYD YangWang U7 animated (ветка work/song-plus)",
+        "Сохранены исходные анимации (двери, окна, капот, багажник, спойлер), добавлены люк, шторки, лючки",
+        "Климат показывает салон, кузов и бамперы целые"
+      ]
+    },
     {
       "version": "3.54",
       "date": "2026-12-04",

@@ -9,7 +9,7 @@
    Этот паспорт — стартовый: числа получены масштабированием паспорта Song Plus по габаритам U7
    (полуширина 1,0 м, высота 1,55 м, полудлина 2,63 м). Точные точки меряют по docs/car-model.md. */
 var S3_CAR = {
-  id: 'yangwang-u7-ultra',                                  // имя профиля модели в tools/model/profiles/
+  id: 'yangwang-u7-animated-ultra',                                  // имя профиля модели в tools/model/profiles/
   title: 'BYD YangWang U7',
   credit: 'Ddiaz Design, CC BY-NC-SA 4.0',                     // автор и лицензия модели: строка под схемой на «Главной»
 
