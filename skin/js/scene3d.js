@@ -313,8 +313,10 @@ var S3D = (function () {
     var w = CAR.wheels || {};
     [['body.wheelf', w.wheel_fl], ['body.wheel', w.wheel_rl]].forEach(function (q) {
       var m = parts[q[0]], c = q[1]; if (!m || !c) return;
-      var g = new T.Group(); g.position.set(0, c[1], c[2]); m.position.set(0, -c[1], -c[2]);
-      g.add(m); carG.add(g); wheels.push(g);
+      m.updateMatrixWorld(true);
+      var ctr = new T.Box3().setFromObject(m).getCenter(new T.Vector3());     // ось колеса — по фактическому центру сетки, а не по паспорту
+      var g = new T.Group(); g.position.set(0, ctr.y, ctr.z); m.position.set(0, -ctr.y, -ctr.z);
+      g.add(m); carG.add(g); wheels.push(g); info['wheel' + q[0]] = [Math.round(ctr.y * 1000) / 1000, Math.round(ctr.z * 1000) / 1000];
     });
   }
   function makeRoad() {                                               // дорога в 3D: полосы уходят вперёд и поворачиваются вместе с камерой

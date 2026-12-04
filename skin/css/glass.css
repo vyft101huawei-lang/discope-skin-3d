@@ -197,7 +197,14 @@ html[data-accent="emerald"]{--ac:#8ef0a8;--acd:rgba(142,240,168,.15);--acg:rgba(
 .c3-drive .c3-slot::after{content:'';position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(180deg,rgba(4,6,15,0),rgba(4,6,15,.55));pointer-events:none}
 
 /* нижняя строка карточки: кнопка питания слева, подсказка рядом */
-.c3-foot{display:flex;align-items:center;gap:8px;margin-top:2px;min-height:44px}
-.c3-foot .auto-power{position:static;left:auto;bottom:auto;width:44px;height:44px;min-width:44px;min-height:44px;flex:none;border-radius:50%;z-index:3}
+.c3-foot{display:flex;align-items:center;gap:8px;margin:2px -10px -6px;min-height:44px;padding-right:8px}
+.c3-foot .auto-power{position:static;left:auto;bottom:auto;width:46px;height:46px;min-width:46px;min-height:46px;flex:none;border-radius:0 50% 50% 0;z-index:3;border-left:0}
 .c3-foot .c3-hint{flex:1;margin:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
 .c3-scene .earth{position:absolute;left:0;right:0;top:48%;bottom:0;background:linear-gradient(180deg,#5a3f45 0%,#3a2f3c 22%,#232430 55%,#16181f 100%)}
+
+.lvpick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0 8px 28px}
+.lvpick button{min-width:40px;min-height:40px;padding:4px 8px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);color:var(--fg);font-size:14px}
+.lvpick button.on{border-color:var(--ac);color:var(--ac);background:var(--acd)}
+.lvpick button.off{opacity:.45}
+.lvpick .tiny{flex-basis:100%;font-size:11px;color:var(--mu2);padding-left:2px}
+.row .k small{display:block;font-size:11px;color:var(--mu2);margin-top:1px}

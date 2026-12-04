@@ -7,7 +7,7 @@
 
 ## js/app.js
 
-Перерисовка, кнопка питания, отправка команд, нажатия, запуск. Строк: 539.
+Перерисовка, кнопка питания, отправка команд, нажатия, запуск. Строк: 540.
 
 Переменные верхнего уровня: `toastTimer` (3), `drawPending` (11), `wireBusy` (59), `lastTap` (60), `themePref` (71), `langPref` (74), `ACCENTS` (75), `ACCENT_HEX` (76), `accentPref` (77), `powerWait` (84), `observedDevice` (480), `TRN_` (533).
 
@@ -369,7 +369,7 @@
 
 ## js/more.js
 
-Окно «Опции»: настройки, доступ, уведомления, мои машины. Строк: 84.
+Окно «Опции»: настройки, доступ, уведомления, мои машины. Строк: 82.
 
 Переменные верхнего уровня: `ROLE` (6).
 
@@ -381,28 +381,27 @@
 | 5 | `textVal(v)` |  |
 | 7 | `roleName(role)` |  |
 | 8 | `switchVal(v, yes, no)` |  |
-| 10 | `lvSummary()` |  |
-| 11 | `settingsHead(title)` |  |
-| 12 | `settingsRow(title,target,icon,value)` |  |
-| 13 | `settingsToggleRow(title,desc,yes,attr)` |  |
-| 14 | `settingsGroup(title,html)` |  |
-| 15 | `c3HomeBadgesSummary()` |  |
-| 16 | `screenSettings()` |  |
-| 17 | `screenSettingsDetail()` |  |
-| 24 | `optionsItem(id)` |  |
-| 25 | `optionsGroup(title,ids,hidePinned)` |  |
-| 26 | `screenMore()` |  |
-| 29 | `subHead(title)` |  |
-| 30 | `back()` |  |
-| 31 | `lazy(key, fn, empty)` |  |
-| 42 | `screenAccess()` |  |
-| 57 | `screenNotify()` |  |
-| 67 | `carImage(pic)` |  |
-| 71 | `screenCars()` |  |
+| 10 | `settingsHead(title)` |  |
+| 11 | `settingsRow(title,target,icon,value)` |  |
+| 12 | `settingsToggleRow(title,desc,yes,attr)` |  |
+| 13 | `settingsGroup(title,html)` |  |
+| 14 | `c3HomeBadgesSummary()` |  |
+| 15 | `screenSettings()` |  |
+| 16 | `screenSettingsDetail()` |  |
+| 22 | `optionsItem(id)` |  |
+| 23 | `optionsGroup(title,ids,hidePinned)` |  |
+| 24 | `screenMore()` |  |
+| 27 | `subHead(title)` |  |
+| 28 | `back()` |  |
+| 29 | `lazy(key, fn, empty)` |  |
+| 40 | `screenAccess()` |  |
+| 55 | `screenNotify()` |  |
+| 65 | `carImage(pic)` |  |
+| 69 | `screenCars()` |  |
 
 ## js/scene3d.js
 
-Живая 3D-сцена машины: модель, свет, камера, открытие дверей и акценты. Строк: 555.
+Живая 3D-сцена машины: модель, свет, камера, открытие дверей и акценты. Строк: 556.
 
 Снаружи доступно как `S3D.имя`: `init`, `resize`, `view`, `pick`, `mark`, `set`, `get`, `focus`, `project`, `paint`, `info`, `onFrame`, `onDrag`, `onScale`, `pad`, `angles`, `kick`, `scale`, `drive`, `air`, `spot`, `anchor`, `frame`, `box`, `zoom`, `zoomK`, `size`, `center`.
 
@@ -438,32 +437,32 @@
 | 302 | **раздел: состояние частей** | |
 | 303 | `track(p, k)` |  |
 | 312 | `makeWheels()` | колёса крутятся вокруг оси x через их центр |
-| 320 | `makeRoad()` | дорога в 3D: полосы уходят вперёд и поворачиваются вместе с камерой |
-| 333 | `apply()` |  |
-| 344 | **раздел: камера: вписать машину в окно при любом повороте** | |
-| 345 | `place()` |  |
-| 372 | **раздел: кадр** | |
-| 373 | `kick()` |  |
-| 374 | `tick(now)` |  |
-| 393 | `clampEl(e)` |  |
-| 394 | `tween(key, a, b, ms, set)` |  |
-| 396 | **раздел: палец: машина идёт за пальцем, вниз — взгляд сверху** | |
-| 398 | `pinchDist()` |  |
-| 399 | `bind()` |  |
-| 422 | **раздел: наружу** | |
-| 423 | `init(canvas, done)` |  |
-| 445 | `resize()` |  |
-| 450 | `setView(v, ms)` |  |
-| 457 | `set(key, val, ms)` |  |
-| 464 | `focus(name)` |  |
-| 471 | `mark(name, hex)` | постоянная отметка на детали: цвет (0 — убрать) |
-| 480 | `shown(o)` |  |
-| 481 | `pick(px, py, skip)` |  |
-| 518 | `project(name)` | точка на машине -> место на экране (для стеклянных меток); берётся сторона, обращённая к зрителю |
-| 529 | `anchor(name, list)` | своя точка на машине (в координатах кузова: влево +x, вверх +y, вперёд +z) — для меток окон «Управление» и «Климат» |
-| 533 | `frame(b, ms)` | кадр: null — вся машина; {x,y0,y1,z0,z1} — только эта часть (салон сверху) |
-| 541 | `zoom(p, k, ms, sink)` | sink — доля кадра снизу, закрытая окном детали: машина встаёт в оставшуюся часть |
-| 547 | `paint(hex)` |  |
+| 322 | `makeRoad()` | дорога в 3D: полосы уходят вперёд и поворачиваются вместе с камерой |
+| 334 | `apply()` |  |
+| 345 | **раздел: камера: вписать машину в окно при любом повороте** | |
+| 346 | `place()` |  |
+| 373 | **раздел: кадр** | |
+| 374 | `kick()` |  |
+| 375 | `tick(now)` |  |
+| 394 | `clampEl(e)` |  |
+| 395 | `tween(key, a, b, ms, set)` |  |
+| 397 | **раздел: палец: машина идёт за пальцем, вниз — взгляд сверху** | |
+| 399 | `pinchDist()` |  |
+| 400 | `bind()` |  |
+| 423 | **раздел: наружу** | |
+| 424 | `init(canvas, done)` |  |
+| 446 | `resize()` |  |
+| 451 | `setView(v, ms)` |  |
+| 458 | `set(key, val, ms)` |  |
+| 465 | `focus(name)` |  |
+| 472 | `mark(name, hex)` | постоянная отметка на детали: цвет (0 — убрать) |
+| 481 | `shown(o)` |  |
+| 482 | `pick(px, py, skip)` |  |
+| 519 | `project(name)` | точка на машине -> место на экране (для стеклянных меток); берётся сторона, обращённая к зрителю |
+| 530 | `anchor(name, list)` | своя точка на машине (в координатах кузова: влево +x, вверх +y, вперёд +z) — для меток окон «Управление» и «Климат» |
+| 534 | `frame(b, ms)` | кадр: null — вся машина; {x,y0,y1,z0,z1} — только эта часть (салон сверху) |
+| 542 | `zoom(p, k, ms, sink)` | sink — доля кадра снизу, закрытая окном детали: машина встаёт в оставшуюся часть |
+| 548 | `paint(hex)` |  |
 
 ## js/scn.js
 
@@ -595,4 +594,4 @@
 | 15 | `zoneName(key)` |  |
 | 33 | `zoneState(key)` | что сейчас: [текст, цвет: '' / 'w' (открыто, обогрев) / 'c' (окно, вентиляция)] |
 
-Всего функций в указателе: 382.
+Всего функций в указателе: 381.
