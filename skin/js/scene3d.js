@@ -7,7 +7,7 @@ var S3D = (function () {
   var piv = {}, parts = {}, mats = {}, anchors = {}, overlays = {}, lampMats = [], pickList = [];
   var W = 0, H = 0, raf = 0, last = 0, ready = false, dirty = true, fails = '';
   var view = { az: 0.74, el: 0.25 }, vel = { az: 0, el: 0 }, pad = { t: 0.06, b: 0.1, s: 0.05 };
-  var st = { door_lf: 0, door_rf: 0, door_lb: 0, door_rb: 0, trunk: 0, hood: 0, capl: 0, capr: 0, roof: 0, lights: 0, win_lf: 0, win_rf: 0, win_lb: 0, win_rb: 0, glow: 0, air: 0 };
+  var st = { door_lf: 0, door_rf: 0, door_lb: 0, door_rb: 0, trunk: 0, hood: 0, capl: 0, capr: 0, roof: 0, lights: 0, win_lf: 0, win_rf: 0, win_lb: 0, win_rb: 0, glow: 0, air: 0, sun: 0, shadeF: 0, shadeR: 0 };
   var userZoom = 1, driveOn = false, wheels = [], roadTex = null, roadMesh = null;
   var tw = {}, subs = [], focusKey = null, focusT = 0;
   var info = { ok: false, gl: '', tris: 0, loadMs: 0, fps: 0, why: '', busy: false };
@@ -46,6 +46,7 @@ var S3D = (function () {
     var P = T.MeshPhysicalMaterial, S = T.MeshStandardMaterial;
     function paint(ao) { return new P({ color: PAINT, metalness: 0.55, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.03, aoMap: ao, aoMapIntensity: 0.8, envMap: env, envMapIntensity: 1.45 }); }
     mats.Ext_Paint = paint(tx.paintO); mats.Int_Paint = paint(tx.ipaintO);
+    if (mats.Ext_Glass) { mats.Ext_LampGlass = mats.Ext_Glass.clone(); mats.Ext_LampGlass.metalness = 0.12; mats.Ext_LampGlass.roughness = 0.22; mats.Ext_LampGlass.opacity = 0.55; mats.Ext_LampGlass.envMapIntensity = 0.45; mats.Ext_LampGlass.color.set(0xeaf6ff); }
     mats.Ext_ChromePlastic = new S({ map: tx.extPl, metalnessMap: tx.extPlMR, roughnessMap: tx.extPlMR, aoMap: tx.extPlAO, metalness: 1, roughness: 1, envMap: env, envMapIntensity: 1.1 });
     mats.Ext_Glass = new P({ map: tx.glass, transparent: true, opacity: 0.9, metalness: 0.85, roughness: 0.03, envMap: env, envMapIntensity: 1.5, side: T.DoubleSide, depthWrite: false });
     mats.Ext_Image = new S({ map: tx.extImg, metalness: 0.4, roughness: 0.45, envMap: env });
@@ -334,6 +335,7 @@ var S3D = (function () {
   function apply() {
     ['door_lf', 'door_rf', 'door_lb', 'door_rb'].forEach(function (k) { if (!piv[k]) return; track(piv[k], st[k]); var w = parts[k + '.win']; if (w) w.position.y = OPEN.win * st['win_' + k.slice(5)]; });
     ['trunk', 'st_l1', 'st_l2', 'st_r1', 'st_r2'].forEach(function (k) { if (piv[k]) track(piv[k], st.trunk); });
+    ['sun', 'shadeF', 'shadeR'].forEach(function (k) { if (piv[k]) track(piv[k], st[k]); });   // люк и шторки Song
     if (hinges.hood) hinges.hood.g.rotation.x = OPEN.hood * st.hood;
     if (hinges.capl) hinges.capl.g.rotation.y = -OPEN.cap * st.capl;
     if (hinges.capr) hinges.capr.g.rotation.y = OPEN.cap * st.capr;

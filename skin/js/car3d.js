@@ -517,6 +517,8 @@ function car3dMirror(mode) {
   S3D.set('trunk', c.trunk_open === true && mode !== 'battery' && mode !== 'clim' ? 1 : 0, ms); S3D.set('hood', c.hood_open === true && mode !== 'battery' && mode !== 'clim' ? 1 : 0, ms);
   S3D.set('capl', portState('portL') === true ? 1 : 0, ms); S3D.set('capr', portState('portR') === true || ((c.charging === true || c.plugged === true) && portState('portR') === null) ? 1 : 0, ms);
   S3D.set('roof', mode === 'clim' ? 1 : 0, 0);
+  S3D.set('sun', c.sunroof_open === true ? 1 : 0, ms);
+  ['shadeF', 'shadeR'].forEach(function (z) { S3D.set(z, zoneTiles(z).own.some(isOn) ? 1 : 0, ms); });
   C3.lamps = pick(function (k) { return k.lamp && !k.cab; }).some(isOn) ? 1 : 0; if (!C3.blinking) S3D.set('lights', C3.lamps, 300);
   var lk = lockedNow(); if (C3.locked !== null && lk !== null && lk !== C3.locked && body) car3dBlink(lk ? 1 : 2);   // заперли — фары мигнут раз, отперли — два
   if (lk !== null) C3.locked = lk;

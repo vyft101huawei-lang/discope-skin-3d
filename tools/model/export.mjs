@@ -76,6 +76,7 @@ N.forEach((n, i) => { if (PIV[n.name]) pivots.push({ n: PIV[n.name], node: i });
 const pivOf = i => { for (let k = i; k >= 0; k = par[k]) if (PIV[N[k].name]) return pivots.findIndex(p => p.node === k); return 0; };
 const anc = (i, re) => { for (let k = i; k >= 0; k = par[k]) if (re.test(N[k].name || '')) return true; return false; };
 const BODY = (prof.bodyParts || []).map(([re, part]) => [new RegExp(re), part]);
+const LAMPGLASS = prof.lampGlass ? new RegExp(prof.lampGlass) : null;   // стекло фар: отдельная роль, чтобы линзы не блестели как окна
 const DOOR_GLASS = prof.doorGlass ? new RegExp(prof.doorGlass) : null, TAIL = prof.tailLamp ? new RegExp(prof.tailLamp) : null;
 function partOf(i, pv) {
   if (pv === 0) {
@@ -97,7 +98,8 @@ N.forEach((n, i) => {
   const rel = pv === 0 ? world[i] : mul(inv(world[pivots[pv].node]), world[i]);
   const flip = det3(rel) < 0;
   for (const p of g.meshes[n.mesh].primitives) {
-    const mat = matOf(g.materials[p.material].name);
+    let mat = matOf(g.materials[p.material].name);
+    if (mat === 'Ext_Glass' && LAMPGLASS && anc(i, LAMPGLASS)) mat = 'Ext_LampGlass';
     const key = pv + '|' + part + '|' + mat;
     let G = groups.get(key); if (!G) groups.set(key, G = { pv, part, mat, pos: [], nrm: [], uv: [[], [], []], idx: [], vc: 0 });
     const P = acc(p.attributes.POSITION), Nn = acc(p.attributes.NORMAL), ix = acc(p.indices), vc = P.length / 3;
