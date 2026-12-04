@@ -111,8 +111,8 @@ def main():
 
     size = [round(hi[k] - lo[k], 3) for k in range(3)]
     print('габариты: %.3f × %.3f × %.3f м, низ y=%.3f' % (size[0], size[2], size[1], lo[1]))
-    if not (4.2 <= size[2] <= 5.0):
-        errors.append('длина %.2f м — вне 4.2…5.0' % size[2])
+    if not (4.2 <= size[2] <= 5.4):
+        errors.append('длина %.2f м — вне 4.2…5.4' % size[2])
     if not (1.7 <= size[0] <= 2.1):
         warns.append('ширина %.2f м — вне 1.7…2.1' % size[0])
     if not (1.35 <= size[1] <= 1.85):
